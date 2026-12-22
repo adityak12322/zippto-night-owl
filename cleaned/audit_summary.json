@@ -1,0 +1,28 @@
+{
+  "raw_rows": 340249,
+  "naive_exact_dups": 1133,
+  "normalized_dups_removed": 3702,
+  "dups_by_status": {
+    "DELIVERED": 3477,
+    "REFUNDED": 123,
+    "CANCELLED": 102
+  },
+  "dups_test": 17,
+  "dups_non_test": 3685,
+  "dup_mismatch_rows": 0,
+  "test_rows_removed": 900,
+  "utc_raw_rows": 102224,
+  "utc_false_night_flips": 7504,
+  "utc_missed_night_flips": 10206,
+  "city_standardized_rows": 102359,
+  "delivered_clean_rows": 316981,
+  "cancelled_clean_rows": 8661,
+  "refunded_clean_rows": 10005,
+  "night_span_start": "2026-09-28",
+  "night_span_end": "2026-11-22",
+  "night_count": 56,
+  "night_enabled_stores": 16,
+  "total_store_nights": 896,
+  "zero_order_store_nights": 0,
+  "total_night_store_cost": 2060800.0
+}

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+data/
+cleaned/orders_delivered.csv
+cleaned/orders_cancelled.csv
+cleaned/orders_refunded.csv
+schema_dump.txt
+audit_report.txt
+results_dump.txt
