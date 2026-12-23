@@ -66,6 +66,14 @@ if is_dark:
     BTN_PRI_BORDER = "#D97736"
     BTN_PRI_HOVER = "#D97736"
 
+    RADIO_RING = "#64748B"
+    RADIO_FILL = "#E08446"
+    RADIO_HOVER_BG = "#1A2538"
+    TAG_BG = "#24344D"
+    TAG_BORDER = "#3A5275"
+    TAG_TEXT = "#E2E8F0"
+    LINK_COLOR = "#F0A16A"
+
     KPI_TINTS = {
         "t-navy": ("#162235", "#273B59", "#6096DC", "#E2E8F0"),
         "t-copper": ("#271B15", "#523523", "#E08446", "#F8CBA6"),
@@ -77,9 +85,10 @@ if is_dark:
     CAVEAT_BG = "#241B14"
     CAVEAT_BORDER = "#5A3A22"
     CAVEAT_TEXT = "#F5D0B0"
+    CAVEAT_BOLD = "#FDE6D2"
     CODE_BG = "#1E293B"
     CODE_TEXT = "#E2E8F0"
-    WM_BG = "rgba(19, 28, 43, 0.90)"
+    WM_BG = "rgba(19, 28, 43, 0.92)"
     WM_BORDER = "#334663"
     WM_TEXT = "#CBD5E1"
     WM_LINK = "#F0A16A"
@@ -101,6 +110,7 @@ if is_dark:
     HR_BAND_COLOR = "rgba(224, 132, 70, 0.12)"
     CONTROL_BAR_COLOR = "#64748B"
     SANKEY_LINE = "#243247"
+    COLOR_SCHEME = "dark"
 else:
     BG = "#F6F4EF"
     SURFACE = "#FFFFFF"
@@ -137,6 +147,14 @@ else:
     BTN_PRI_BORDER = "#16263B"
     BTN_PRI_HOVER = "#1F3552"
 
+    RADIO_RING = "#94A3B8"
+    RADIO_FILL = "#16263B"
+    RADIO_HOVER_BG = "#F3EFE8"
+    TAG_BG = "#16263B"
+    TAG_BORDER = "#16263B"
+    TAG_TEXT = "#FFFFFF"
+    LINK_COLOR = "#16263B"
+
     KPI_TINTS = {
         "t-navy": ("#EFF3F8", "#D2DCE8", "#16263B", "#16263B"),
         "t-copper": ("#FDF4EC", "#F0D4BC", "#C25E28", "#9A4316"),
@@ -148,9 +166,10 @@ else:
     CAVEAT_BG = "#FDF4EC"
     CAVEAT_BORDER = "#F0D4BC"
     CAVEAT_TEXT = "#7C3511"
+    CAVEAT_BOLD = "#5E260A"
     CODE_BG = "#F1ECE4"
     CODE_TEXT = "#16263B"
-    WM_BG = "rgba(255, 255, 255, 0.92)"
+    WM_BG = "rgba(255, 255, 255, 0.94)"
     WM_BORDER = "#D8D2C7"
     WM_TEXT = "#334155"
     WM_LINK = "#C25E28"
@@ -172,6 +191,7 @@ else:
     HR_BAND_COLOR = "rgba(194, 94, 40, 0.08)"
     CONTROL_BAR_COLOR = "#9CA3AF"
     SANKEY_LINE = "#CBD5E1"
+    COLOR_SCHEME = "light"
 
 CITY_COLORS = {
     "Bengaluru": EMERALD,
@@ -200,25 +220,287 @@ kpi_css_rules = "\n".join(
     for cls, (bg, bd, top, val_c) in KPI_TINTS.items()
 )
 
-dark_widget_overrides = ""
-if is_dark:
-    dark_widget_overrides = f"""
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] span,
+# Unified native widget styling applied in BOTH Light and Dark modes
+# (keeps sidebar, radios, multiselect, tags, inputs, dropdowns, and expanders crisp even if config.toml is stale)
+unified_widget_css = f"""
+/* Sidebar container & text colors */
+section[data-testid="stSidebar"] {{
+    color-scheme: {COLOR_SCHEME};
+}}
+
+section[data-testid="stSidebar"] h1,
 section[data-testid="stSidebar"] h2,
 section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] h4,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] span,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] label p,
+section[data-testid="stSidebar"] label span,
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] h3,
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] p,
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] li,
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] b,
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] strong {{
+    color: {INK} !important;
+}}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button,
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] svg,
+header[data-testid="stHeader"] button,
+header[data-testid="stHeader"] svg {{
+    color: {INK} !important;
+    fill: {INK} !important;
+}}
+
+/* Radio buttons (explicit outer ring, inner dot, and labels across Streamlit versions) */
+div[data-testid="stRadio"] [data-testid="stWidgetLabel"] p {{
+    color: {INK} !important;
+    font-weight: 600 !important;
+}}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label {{
+    background: transparent !important;
+    border-radius: 7px !important;
+    padding: 3px 6px 3px 2px !important;
+    margin-bottom: 1px !important;
+}}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label:hover {{
+    background: {RADIO_HOVER_BG} !important;
+}}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label p,
+div[data-testid="stRadio"] div[role="radiogroup"] label span,
+div[data-testid="stRadio"] div[role="radiogroup"] label > div:last-child,
+div[data-testid="stRadio"] div[role="radiogroup"] label > div:last-child * {{
+    color: {BODY} !important;
+    -webkit-text-fill-color: {BODY} !important;
+}}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p,
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) > div:last-child,
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) > div:last-child * {{
+    color: {INK} !important;
+    -webkit-text-fill-color: {INK} !important;
+    font-weight: 600 !important;
+}}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {{
+    background: {SURFACE} !important;
+    background-color: {SURFACE} !important;
+    border: 2px solid {RADIO_RING} !important;
+    box-shadow: none !important;
+}}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child > div {{
+    background: transparent !important;
+    background-color: transparent !important;
+}}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) > div:first-child,
+div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"] > div:first-child {{
+    background: {RADIO_FILL} !important;
+    background-color: {RADIO_FILL} !important;
+    border: 2px solid {RADIO_FILL} !important;
+}}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) > div:first-child > div,
+div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"] > div:first-child > div {{
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    width: 6px !important;
+    height: 6px !important;
+}}
+
+/* Form wrapper (Ask the Data form card) */
+div[data-testid="stForm"] {{
+    background: {SURFACE} !important;
+    background-color: {SURFACE} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 11px !important;
+}}
+
+/* TextArea (DuckDB SQL Sandbox), TextInput (Quick Q&A), Multiselect & Selectbox */
 div[data-testid="stWidgetLabel"] p,
-div[data-testid="stRadio"] label p,
-div[data-testid="stRadio"] label span,
-div[data-testid="stSlider"] div,
-div[data-testid="stMarkdownContainer"] p,
-div[data-testid="stMarkdownContainer"] li,
-div[data-testid="stMarkdownContainer"] h1,
-div[data-testid="stMarkdownContainer"] h2,
-div[data-testid="stMarkdownContainer"] h3,
-div[data-testid="stMarkdownContainer"] h4 {{
-    color: {INK};
+div[data-testid="stWidgetLabel"] label {{
+    color: {INK} !important;
+}}
+
+div[data-testid="stTextArea"] [data-testid="stTextAreaRootElement"],
+div[data-testid="stTextArea"] div[data-baseweb="textarea"],
+div[data-testid="stTextArea"] div[data-baseweb="base-input"],
+div[data-testid="stTextArea"] textarea,
+div[data-testid="stTextInput"] [data-testid="stTextInputRootElement"],
+div[data-testid="stTextInput"] div[data-baseweb="input"],
+div[data-testid="stTextInput"] div[data-baseweb="base-input"],
+div[data-testid="stTextInput"] input,
+div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+.stApp textarea,
+.stApp input[type="text"] {{
+    background: {SURFACE_ALT} !important;
+    background-color: {SURFACE_ALT} !important;
+    color: {INK} !important;
+    -webkit-text-fill-color: {INK} !important;
+    caret-color: {INK} !important;
+}}
+
+div[data-testid="stTextArea"] [data-testid="stTextAreaRootElement"],
+div[data-testid="stTextInput"] [data-testid="stTextInputRootElement"],
+div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {{
+    border: 1px solid {BORDER_STRONG} !important;
+    border-radius: 9px !important;
+}}
+
+div[data-testid="stTextArea"] [data-testid="stTextAreaRootElement"]:focus-within,
+div[data-testid="stTextInput"] [data-testid="stTextInputRootElement"]:focus-within,
+div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div:focus-within,
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {{
+    border-color: {COPPER} !important;
+    box-shadow: 0 0 0 1px {COPPER} !important;
+}}
+
+/* Clear any nested white inner wrapper inside BaseWeb select/input/textarea */
+div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div div,
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div div {{
+    background: transparent !important;
+    background-color: transparent !important;
+    color: {INK} !important;
+    -webkit-text-fill-color: {INK} !important;
+}}
+
+div[data-testid="stTextArea"] textarea {{
+    font-family: 'IBM Plex Mono', monospace !important;
+    font-size: 12.5px !important;
+    line-height: 1.55 !important;
+    border: none !important;
+}}
+
+div[data-testid="stTextInput"] input {{
+    border: none !important;
+}}
+
+div[data-testid="stTextArea"] textarea::placeholder,
+div[data-testid="stTextInput"] input::placeholder,
+div[data-testid="stMultiSelect"] input::placeholder {{
+    color: {MUTED} !important;
+    -webkit-text-fill-color: {MUTED} !important;
+    opacity: 1 !important;
+}}
+
+div[data-testid="stTextArea"] textarea::selection,
+div[data-testid="stTextInput"] input::selection {{
+    background-color: {COPPER} !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}}
+
+div[data-testid="InputInstructions"],
+div[data-testid="InputInstructions"] span {{
+    background: transparent !important;
+    color: {MUTED} !important;
+    -webkit-text-fill-color: {MUTED} !important;
+}}
+
+div[data-baseweb="select"] input,
+div[data-baseweb="select"] div[value],
+div[data-baseweb="select"] [aria-selected] {{
+    color: {INK} !important;
+    -webkit-text-fill-color: {INK} !important;
+}}
+
+div[data-baseweb="select"] svg {{
+    fill: {MUTED} !important;
+    color: {MUTED} !important;
+}}
+
+/* Multiselect tags */
+span[data-baseweb="tag"] {{
+    background-color: {TAG_BG} !important;
+    border: 1px solid {TAG_BORDER} !important;
+    border-radius: 7px !important;
+    color: {TAG_TEXT} !important;
+}}
+
+span[data-baseweb="tag"] span,
+span[data-baseweb="tag"] > span {{
+    color: {TAG_TEXT} !important;
+    -webkit-text-fill-color: {TAG_TEXT} !important;
+}}
+
+span[data-baseweb="tag"] svg {{
+    fill: {TAG_TEXT} !important;
+    color: {TAG_TEXT} !important;
+}}
+
+/* Dropdown popovers */
+div[data-baseweb="popover"],
+div[data-baseweb="popover"] > div,
+div[data-baseweb="popover"] ul[role="listbox"],
+ul[data-baseweb="menu"] {{
+    background-color: {SURFACE} !important;
+    border: 1px solid {BORDER_STRONG} !important;
+    color: {INK} !important;
+}}
+
+div[data-baseweb="popover"] li[role="option"],
+ul[data-baseweb="menu"] li {{
+    background-color: {SURFACE} !important;
+    color: {INK} !important;
+}}
+
+div[data-baseweb="popover"] li[role="option"]:hover,
+div[data-baseweb="popover"] li[role="option"][aria-selected="true"],
+ul[data-baseweb="menu"] li:hover {{
+    background-color: {SURFACE_ALT} !important;
+    color: {INK} !important;
+}}
+
+/* Form Submit Button ("Ask" inside Quick Q&A) */
+div[data-testid="stFormSubmitButton"] button,
+button[data-testid="stBaseButton-secondaryFormSubmit"],
+button[data-testid="baseButton-secondaryFormSubmit"] {{
+    border-radius: 9px !important;
+    border: 1px solid {BTN_BORDER} !important;
+    background: {BTN_BG} !important;
+    background-color: {BTN_BG} !important;
+    color: {BTN_TEXT} !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    transition: all 0.15s ease !important;
+}}
+
+div[data-testid="stFormSubmitButton"] button p,
+button[data-testid="stBaseButton-secondaryFormSubmit"] p,
+button[data-testid="baseButton-secondaryFormSubmit"] p {{
+    color: {BTN_TEXT} !important;
+    -webkit-text-fill-color: {BTN_TEXT} !important;
+}}
+
+div[data-testid="stFormSubmitButton"] button:hover,
+button[data-testid="stBaseButton-secondaryFormSubmit"]:hover,
+button[data-testid="baseButton-secondaryFormSubmit"]:hover {{
+    border-color: {BTN_HOVER_BORDER} !important;
+    background: {BTN_HOVER_BG} !important;
+    background-color: {BTN_HOVER_BG} !important;
+    color: {BTN_HOVER_TEXT} !important;
+}}
+
+div[data-testid="stFormSubmitButton"] button:hover p,
+button[data-testid="stBaseButton-secondaryFormSubmit"]:hover p,
+button[data-testid="baseButton-secondaryFormSubmit"]:hover p {{
+    color: {BTN_HOVER_TEXT} !important;
+    -webkit-text-fill-color: {BTN_HOVER_TEXT} !important;
+}}
+
+/* Sliders, captions, expanders, markdown body, alerts, chat messages */
+div[data-testid="stSlider"] label p,
+div[data-testid="stSlider"] div[data-testid="stTickBarMin"],
+div[data-testid="stSlider"] div[data-testid="stTickBarMax"],
+div[data-testid="stSlider"] [data-testid="stThumbValue"] {{
+    color: {BODY} !important;
 }}
 
 div[data-testid="stCaptionContainer"] p {{
@@ -226,29 +508,32 @@ div[data-testid="stCaptionContainer"] p {{
 }}
 
 div[data-testid="stMarkdownContainer"] code {{
-    background-color: {CODE_BG};
-    color: {CODE_TEXT};
-}}
-
-div[data-baseweb="select"] > div,
-div[data-baseweb="input"] > div,
-div[data-baseweb="textarea"] > textarea,
-div[data-baseweb="base-input"] > input,
-div[data-baseweb="base-input"] > textarea {{
-    background-color: {SURFACE_ALT} !important;
-    border-color: {BORDER_STRONG} !important;
-    color: {INK} !important;
-}}
-
-div[data-baseweb="select"] span,
-div[data-baseweb="select"] input {{
-    color: {INK} !important;
+    background-color: {CODE_BG} !important;
+    color: {CODE_TEXT} !important;
 }}
 
 div[data-testid="stExpander"] summary,
 div[data-testid="stExpander"] summary span,
-div[data-testid="stExpander"] summary p {{
+div[data-testid="stExpander"] summary p,
+div[data-testid="stExpander"] summary svg {{
     color: {INK} !important;
+    fill: {INK} !important;
+}}
+
+div[data-testid="stExpander"] [data-testid="stExpanderDetails"] p,
+div[data-testid="stExpander"] [data-testid="stExpanderDetails"] li {{
+    color: {BODY} !important;
+}}
+
+div[data-testid="stMarkdownContainer"] h2,
+div[data-testid="stMarkdownContainer"] h3,
+div[data-testid="stMarkdownContainer"] h4 {{
+    color: {INK};
+}}
+
+div[data-testid="stMarkdownContainer"] p,
+div[data-testid="stMarkdownContainer"] li {{
+    color: {BODY};
 }}
 
 div[data-testid="stChatMessage"] {{
@@ -257,10 +542,8 @@ div[data-testid="stChatMessage"] {{
     border-radius: 10px !important;
 }}
 
-header[data-testid="stHeader"] button,
-header[data-testid="stHeader"] svg {{
+div[data-testid="stChatMessage"] p {{
     color: {INK} !important;
-    fill: {INK} !important;
 }}
 
 [data-testid="stAlert"] {{
@@ -272,8 +555,14 @@ header[data-testid="stHeader"] svg {{
 [data-testid="stAlert"] p {{
     color: {INK} !important;
 }}
-"""
 
+div[data-testid="stCode"] pre {{
+    background-color: {CODE_BG} !important;
+    color: {CODE_TEXT} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 8px !important;
+}}
+"""
 st.markdown(
     f"""
 <style>
@@ -286,6 +575,7 @@ html, body, [class*="css"] {{
 .stApp {{
     background-color: {BG};
     color: {INK};
+    color-scheme: {COLOR_SCHEME};
 }}
 
 .block-container {{
@@ -319,10 +609,10 @@ section[data-testid="stSidebar"] {{
 }}
 
 section[data-testid="stSidebar"] [data-testid="stExpander"] {{
-    background: {SURFACE_ALT};
-    border: 1px solid {BORDER};
-    border-radius: 10px;
-    margin: 8px 0;
+    background: {SURFACE_ALT} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 10px !important;
+    margin: 8px 0 !important;
 }}
 
 [data-testid="stVerticalBlockBorderWrapper"] {{
@@ -334,9 +624,9 @@ section[data-testid="stSidebar"] [data-testid="stExpander"] {{
 }}
 
 [data-testid="stExpander"] {{
-    background: {SURFACE};
-    border: 1px solid {BORDER};
-    border-radius: 10px;
+    background: {SURFACE} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 10px !important;
 }}
 
 [data-testid="stExpander"] summary {{
@@ -353,7 +643,7 @@ section[data-testid="stSidebar"] [data-testid="stExpander"] {{
     padding-top: 9px;
 }}
 
-/* Maximum-specificity hero banner rules so Streamlit never darkens text on the navy card */
+/* High-specificity hero banner rules (stays crisp white on dark slate in BOTH themes) */
 .hero-card {{
     position: relative;
     overflow: hidden;
@@ -532,6 +822,7 @@ button[data-testid="baseButton-secondary"] {{
 button[data-testid="stBaseButton-secondary"] p,
 button[data-testid="baseButton-secondary"] p {{
     color: {BTN_TEXT} !important;
+    -webkit-text-fill-color: {BTN_TEXT} !important;
 }}
 
 .stButton > button:hover,
@@ -549,6 +840,7 @@ button[data-testid="baseButton-secondary"]:hover {{
 button[data-testid="stBaseButton-secondary"]:hover p,
 button[data-testid="baseButton-secondary"]:hover p {{
     color: {BTN_HOVER_TEXT} !important;
+    -webkit-text-fill-color: {BTN_HOVER_TEXT} !important;
 }}
 
 .stButton > button[kind="primary"],
@@ -566,6 +858,7 @@ button[data-testid="baseButton-primary"] {{
 button[data-testid="stBaseButton-primary"] p,
 button[data-testid="baseButton-primary"] p {{
     color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
 }}
 
 .stButton > button[kind="primary"]:hover,
@@ -582,6 +875,7 @@ button[data-testid="baseButton-primary"]:hover {{
 button[data-testid="stBaseButton-primary"]:hover p,
 button[data-testid="baseButton-primary"]:hover p {{
     color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
 }}
 
 .nav-divider {{
@@ -753,7 +1047,7 @@ button[data-testid="baseButton-primary"]:hover p {{
     margin-top: 8px;
 }}
 
-.caveat-box b {{ color: {INK if is_dark else "#5E260A"}; }}
+.caveat-box b {{ color: {CAVEAT_BOLD}; }}
 
 .memo-sheet {{
     background: {SURFACE};
@@ -802,27 +1096,33 @@ div[data-testid="stMarkdownContainer"] .memo-sheet p {{
     margin-bottom: 2px;
 }}
 
+section[data-testid="stSidebar"] .sb-box,
 .sb-box {{
     background: {SURFACE_ALT};
     border: 1px solid {BORDER};
     border-radius: 11px;
     padding: 11px 13px;
     font-size: 12px;
-    color: {BODY};
+    color: {BODY} !important;
     line-height: 1.62;
     margin-top: 8px;
 }}
 
-.sb-box b {{ color: {INK}; }}
+section[data-testid="stSidebar"] .sb-box b,
+.sb-box b {{ color: {INK} !important; }}
 
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] .sb-box a,
 .sb-box a {{
-    color: {COPPER if is_dark else NAVY} !important;
+    color: {LINK_COLOR} !important;
+    -webkit-text-fill-color: {LINK_COLOR} !important;
     text-decoration: none;
     font-weight: 700;
 }}
 
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] .sb-box a:hover,
 .sb-box a:hover {{
     color: {COPPER} !important;
+    -webkit-text-fill-color: {COPPER} !important;
     text-decoration: underline;
 }}
 
@@ -832,16 +1132,18 @@ div[data-testid="stMarkdownContainer"] .memo-sheet p {{
     line-height: 1.5;
 }}
 
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] .guide-list p,
 .guide-list p {{
     margin: 0 0 6px 0;
     color: {BODY} !important;
 }}
 
-.guide-list b {{ color: {INK}; }}
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] .guide-list b,
+.guide-list b {{ color: {INK} !important; }}
 
 .guide-list code {{
-    background: {CODE_BG};
-    color: {CODE_TEXT};
+    background: {CODE_BG} !important;
+    color: {CODE_TEXT} !important;
     padding: 1px 4px;
     border-radius: 4px;
     font-size: 10.8px;
@@ -865,7 +1167,7 @@ div[data-testid="stMarkdownContainer"] .memo-sheet p {{
 .app-footer strong {{ color: {INK}; }}
 
 .app-footer a {{
-    color: {COPPER if is_dark else NAVY} !important;
+    color: {LINK_COLOR} !important;
     text-decoration: none;
     font-weight: 600;
 }}
@@ -877,7 +1179,7 @@ div[data-testid="stMarkdownContainer"] .memo-sheet p {{
 
 .corner-watermark {{
     position: fixed;
-    right: 152px;
+    right: 170px;
     bottom: 8px;
     z-index: 9998;
     background: {WM_BG};
@@ -902,7 +1204,7 @@ div[data-testid="stMarkdownContainer"] .memo-sheet p {{
     text-decoration: underline;
 }}
 
-{dark_widget_overrides}
+{unified_widget_css}
 
 @media (max-width: 900px) {{
     .corner-watermark {{ display: none; }}
@@ -1393,29 +1695,32 @@ if active_tab == "Overview":
                         on="city",
                     )
                 )
-                c_night["cm_per_order"] = (c_night["cm_bef"] - c_night["store_cost"]) / c_night["night_orders"]
-                c_night["tot_cm"] = c_night["cm_bef"] - c_night["store_cost"]
-                c_night = c_night.sort_values("cm_per_order")
-                bar_cols = [BURGUNDY if v < -20 else (COPPER if v < 0 else EMERALD) for v in c_night["cm_per_order"]]
+                if len(c_night) == 0:
+                    st.info("No night orders in this selection.")
+                else:
+                    c_night["cm_per_order"] = (c_night["cm_bef"] - c_night["store_cost"]) / c_night["night_orders"]
+                    c_night["tot_cm"] = c_night["cm_bef"] - c_night["store_cost"]
+                    c_night = c_night.sort_values("cm_per_order")
+                    bar_cols = [BURGUNDY if v < -20 else (COPPER if v < 0 else EMERALD) for v in c_night["cm_per_order"]]
 
-                chart_header("Night Contribution Margin by City", "Per-order P&L after ₹2,300/store-night fixed cost.")
-                fig_city = go.Figure(
-                    go.Bar(
-                        x=c_night["cm_per_order"],
-                        y=c_night["city"],
-                        orientation="h",
-                        marker=dict(color=bar_cols),
-                        text=[f"{fmt_inr_signed(v)} ({fmt_inr_short(t)})" for v, t in zip(c_night["cm_per_order"], c_night["tot_cm"])],
-                        textposition="outside",
-                        textfont=dict(size=10.5, color=BODY),
-                        cliponaxis=False,
+                    chart_header("Night Contribution Margin by City", "Per-order P&L after ₹2,300/store-night fixed cost.")
+                    fig_city = go.Figure(
+                        go.Bar(
+                            x=c_night["cm_per_order"],
+                            y=c_night["city"],
+                            orientation="h",
+                            marker=dict(color=bar_cols),
+                            text=[f"{fmt_inr_signed(v)} ({fmt_inr_short(t)})" for v, t in zip(c_night["cm_per_order"], c_night["tot_cm"])],
+                            textposition="outside",
+                            textfont=dict(size=10.5, color=BODY),
+                            cliponaxis=False,
+                        )
                     )
-                )
-                fig_city.add_vline(x=0, line_color=MUTED, line_dash="dash", line_width=1.2)
-                x_min = min(-92.0, float(c_night["cm_per_order"].min()) * 1.72)
-                x_max = max(20.0, float(c_night["cm_per_order"].max()) * 1.45 + 14)
-                fig_city.update_xaxes(title_text="CM per Night Order (₹)", range=[x_min, x_max])
-                st.plotly_chart(style_fig(fig_city, height=348, show_legend=False, left=86, right=18, top=14, bottom=58), use_container_width=True)
+                    fig_city.add_vline(x=0, line_color=MUTED, line_dash="dash", line_width=1.2)
+                    x_min = min(-92.0, float(c_night["cm_per_order"].min()) * 1.72)
+                    x_max = max(20.0, float(c_night["cm_per_order"].max()) * 1.45 + 14)
+                    fig_city.update_xaxes(title_text="CM per Night Order (₹)", range=[x_min, x_max])
+                    st.plotly_chart(style_fig(fig_city, height=348, show_legend=False, left=86, right=18, top=14, bottom=58), use_container_width=True)
 
         r2a, r2b = st.columns([1.08, 1])
         with r2a:
@@ -1953,7 +2258,7 @@ elif active_tab == "Data & SQL":
             ["01_audit.py", "if content != '' raised DataFrame truth-value ValueError on crosstabs.", "Changed check to if content is not None: so tables log cleanly."],
             ["02_clean_and_solve.py", "DuckDB read_csv_auto() parsed UTC strings as TIMESTAMPTZ, silently stripping 'Z'.", "Forced types={'created_at': 'VARCHAR'} on load to count all 102,224 UTC strings."],
             ["02_clean_and_solve.py", "Stale DataFrame slice night_sl['cm_before_store'] raised KeyError before cost merge.", "Re-sliced post-merge and cross-checked counts against DuckDB SQL."],
-            ["app.py", "Invisible hero heading/link from theme override, squished st.tabs, & false ₹0 rider dip.", "Scoped !important hero styles, built native nav bar + dual theme toggle, mapped ₹42 rider rate."],
+            ["app.py", "Dark config.toml leaked white text into light sidebar; squished st.tabs & hero contrast bugs.", "Explicitly styled native widgets for both Light/Dark modes, built spaced button nav, locked hero contrast."],
         ], columns=["File", "AI Defect Encountered", "Fix Verified"])
         st.dataframe(ai_log_df, use_container_width=True, hide_index=True)
         st.caption("Transparency note: Forecast & Q&A uses deterministic keyword routing over verified metrics (no external LLM API), avoiding hallucinated numbers in a public app.")

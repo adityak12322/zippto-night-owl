@@ -4,7 +4,7 @@
 **Author:** Aditya Kumar (B.Tech CSIT, 2026 Batch) · [adityak12322@gmail.com](mailto:adityak12322@gmail.com)
 
 > **Live Dashboard:** https://zippto-night-owl-aditya.streamlit.app/  
-> **Full Report & CFO Memo (PDF):** https://drive.google.com/file/d/1ERuIMR6_o_yL4-jMxoRaIolqLrBMhkSc/view?usp=sharing
+> **Full Report & CFO Memo (PDF):** https://drive.google.com/file/d/1p9NfxPL0TmO3FI6QThAnliNTZgBYyQGF/view?usp=sharing
 
 ---
 
