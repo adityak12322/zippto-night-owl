@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zippto Night Owl — Executive Report & CFO Memo | Aditya Kumar</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap');
 
   :root {
-    --ink: #0f172a;
-    --muted: #475569;
-    --line: #e2e8f0;
-    --soft: #f8fafc;
-    --navy: #0b1630;
-    --teal: #0284c7;
-    --green: #059669;
-    --red: #dc2626;
-    --amber: #d97706;
+    --bg: #f6f4ef;
+    --ink: #17202e;
+    --muted: #64707d;
+    --line: #e5e0d7;
+    --soft: #faf8f5;
+    --navy: #16263b;
+    --navy-mid: #1f3552;
+    --copper: #c25e28;
+    --cobalt: #2e5b94;
+    --emerald: #1b6b4a;
+    --burgundy: #a3263e;
   }
 
   * {
@@ -27,48 +29,57 @@
   body {
     margin: 0;
     padding: 24px 0;
-    background: #e5e7eb;
+    background: #e9e4da;
     color: var(--ink);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 11px;
-    line-height: 1.5;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 10.7px;
+    line-height: 1.48;
   }
 
   .page {
     width: 210mm;
     min-height: 297mm;
     margin: 0 auto 18px auto;
-    padding: 15mm 16mm 14mm 16mm;
+    padding: 14mm 15mm 13mm 15mm;
     background: #ffffff;
-    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 8px 28px rgba(22, 38, 59, 0.14);
     position: relative;
     page-break-after: always;
   }
   .page:last-child { page-break-after: auto; }
 
   .banner {
-    background: linear-gradient(135deg, #0b1630 0%, #162447 65%, #1f335f 100%);
-    color: #fff;
-    padding: 18px 22px;
+    background: linear-gradient(135deg, #16263b 0%, #1f3552 60%, #243c5a 100%);
+    color: #ffffff;
+    padding: 17px 22px;
     border-radius: 10px;
-    margin-bottom: 14px;
-    border-top: 4px solid #00d4ff;
+    margin-bottom: 13px;
+    border-top: 4px solid #d97736;
   }
-  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 6px; }
   .badge {
-    font-size: 9px;
+    font-size: 8.6px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 2px 8px;
+    letter-spacing: 0.07em;
+    padding: 2px 9px;
     border-radius: 999px;
-    background: rgba(0, 212, 255, 0.18);
-    color: #7dd3fc;
-    border: 1px solid rgba(125, 211, 252, 0.35);
+    background: rgba(217, 119, 54, 0.22);
+    color: #fcd5b5;
+    border: 1px solid rgba(235, 162, 108, 0.45);
   }
-  .badge-green { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: rgba(110, 231, 183, 0.4); }
-  h1 { margin: 2px 0 4px 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
-  .banner p { margin: 0; font-size: 10.5px; color: #cbd5e1; }
+  .badge-green {
+    background: rgba(27, 107, 74, 0.34);
+    color: #a7f3d0;
+    border-color: rgba(110, 231, 183, 0.45);
+  }
+  .badge-slate {
+    background: rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  h1 { margin: 2px 0 4px 0; font-size: 20.5px; font-weight: 800; letter-spacing: -0.025em; }
+  .banner p { margin: 0; font-size: 10.2px; color: #dce5f0; }
 
   .meta-grid {
     display: grid;
@@ -78,56 +89,65 @@
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 8px 12px;
-    margin-bottom: 12px;
-    font-size: 9.8px;
+    margin-bottom: 11px;
+    font-size: 9.6px;
   }
-  .meta-grid div b { display: block; font-size: 8.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .meta-grid div b {
+    display: block;
+    font-size: 8.2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
 
   .decision-box {
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    border-left: 5px solid var(--green);
+    background: #ecf6f1;
+    border: 1px solid #c2e2d2;
+    border-left: 5px solid var(--emerald);
     border-radius: 8px;
-    padding: 11px 14px;
-    margin-bottom: 12px;
+    padding: 10px 14px;
+    margin-bottom: 11px;
   }
-  .decision-box h2 { margin: 0 0 4px 0; font-size: 12.5px; color: #065f46; }
-  .decision-box p { margin: 0; font-size: 10.6px; color: #064e3b; }
+  .decision-box h2 { margin: 0 0 3px 0; font-size: 12px; color: #145338; }
+  .decision-box p { margin: 0; font-size: 10.3px; color: #14442f; }
 
   .kpi-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 9px;
-    margin-bottom: 12px;
+    margin-bottom: 11px;
   }
   .kpi {
     border: 1px solid var(--line);
-    border-top: 3px solid var(--teal);
+    border-top: 3px solid var(--navy);
     border-radius: 8px;
     padding: 9px 11px;
-    background: #fff;
+    background: #eff3f8;
   }
-  .kpi.red { border-top-color: var(--red); }
-  .kpi.green { border-top-color: var(--green); }
-  .kpi.amber { border-top-color: var(--amber); }
-  .kpi .lbl { font-size: 8.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-  .kpi .val { font-family: 'JetBrains Mono', monospace; font-size: 15.5px; font-weight: 700; margin: 3px 0 2px 0; color: var(--navy); }
-  .kpi.red .val { color: var(--red); }
-  .kpi.green .val { color: var(--green); }
-  .kpi .sub { font-size: 9px; color: var(--muted); }
+  .kpi.red { background: #fbf0f2; border-color: #ebcad1; border-top-color: var(--burgundy); }
+  .kpi.green { background: #ecf6f1; border-color: #c2e2d2; border-top-color: var(--emerald); }
+  .kpi.copper { background: #fdf4ec; border-color: #f0d4bc; border-top-color: var(--copper); }
+  .kpi.cobalt { background: #eef3fa; border-color: #cedbf0; border-top-color: var(--cobalt); }
+  .kpi .lbl { font-size: 8.2px; font-weight: 700; color: #52606d; text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi .val { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 700; margin: 3px 0 2px 0; color: var(--navy); }
+  .kpi.red .val { color: #7f1d30; }
+  .kpi.green .val { color: #145338; }
+  .kpi.copper .val { color: #9a4316; }
+  .kpi.cobalt .val { color: #204473; }
+  .kpi .sub { font-size: 8.8px; color: #4a5568; }
 
   h2.sec {
-    font-size: 13px;
+    font-size: 12.6px;
     font-weight: 800;
     color: var(--navy);
-    border-bottom: 2px solid var(--teal);
+    border-bottom: 2px solid var(--copper);
     padding-bottom: 3px;
-    margin: 13px 0 8px 0;
+    margin: 12px 0 7px 0;
     letter-spacing: -0.01em;
   }
-  h3.sub { font-size: 11px; font-weight: 700; color: var(--navy); margin: 10px 0 4px 0; }
+  h3.sub { font-size: 10.6px; font-weight: 700; color: var(--navy); margin: 9px 0 4px 0; }
 
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
   .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
 
   .card {
@@ -136,85 +156,85 @@
     border-radius: 8px;
     padding: 9px 11px;
   }
-  .card b.head { display: block; font-size: 10px; color: var(--navy); margin-bottom: 3px; }
-  .card p, .card ul { margin: 0; font-size: 9.8px; color: #334155; }
+  .card b.head { display: block; font-size: 9.8px; color: var(--navy); margin-bottom: 3px; }
+  .card p, .card ul { margin: 0; font-size: 9.4px; color: #374151; }
   .card ul { padding-left: 14px; }
-  .card li { margin-bottom: 2px; }
+  .card li { margin-bottom: 2.5px; }
 
-  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px 0; font-size: 9.3px; }
+  table { width: 100%; border-collapse: collapse; margin: 5px 0 9px 0; font-size: 9.1px; }
   th {
     background: var(--navy);
-    color: #fff;
+    color: #ffffff;
     text-align: left;
     padding: 5px 7px;
     font-weight: 600;
-    font-size: 8.8px;
+    font-size: 8.5px;
     letter-spacing: 0.02em;
   }
-  td { border-bottom: 1px solid var(--line); padding: 4.6px 7px; vertical-align: top; color: #1e293b; }
-  tr:nth-child(even) td { background: #f8fafc; }
-  .num { font-family: 'JetBrains Mono', monospace; text-align: right; white-space: nowrap; }
-  .neg { color: var(--red); font-weight: 700; }
-  .pos { color: var(--green); font-weight: 700; }
+  td { border-bottom: 1px solid var(--line); padding: 4.5px 7px; vertical-align: top; color: #1f2d3d; }
+  tr:nth-child(even) td { background: #faf8f5; }
+  .num { font-family: 'IBM Plex Mono', monospace; text-align: right; white-space: nowrap; }
+  .neg { color: var(--burgundy); font-weight: 700; }
+  .pos { color: var(--emerald); font-weight: 700; }
 
-  .bar-chart { margin: 6px 0 8px 0; }
-  .bar-row { display: grid; grid-template-columns: 80px 1fr 115px; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 9.6px; }
-  .bar-track { height: 14px; background: #e2e8f0; border-radius: 4px; overflow: hidden; position: relative; }
+  .bar-chart { margin: 5px 0 8px 0; }
+  .bar-row { display: grid; grid-template-columns: 78px 1fr 118px; align-items: center; gap: 8px; margin-bottom: 5.5px; font-size: 9.3px; }
+  .bar-track { height: 13px; background: #e8e3da; border-radius: 4px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 4px; }
 
   .callout {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-left: 4px solid var(--teal);
+    background: #eef3fa;
+    border: 1px solid #cedbf0;
+    border-left: 4px solid var(--cobalt);
     border-radius: 7px;
     padding: 8px 11px;
-    font-size: 9.7px;
-    color: #1e3a8a;
+    font-size: 9.4px;
+    color: #204473;
     margin: 7px 0;
   }
   .warn-box {
-    background: #fff7ed;
-    border: 1px solid #fed7aa;
-    border-left: 4px solid var(--amber);
+    background: #fdf4ec;
+    border: 1px solid #f0d4bc;
+    border-left: 4px solid var(--copper);
     border-radius: 7px;
     padding: 8px 11px;
-    font-size: 9.7px;
-    color: #7c2d12;
+    font-size: 9.4px;
+    color: #7c3511;
     margin: 7px 0;
   }
   code {
-    font-family: 'JetBrains Mono', monospace;
-    background: #f1f5f9;
+    font-family: 'IBM Plex Mono', monospace;
+    background: #f1ece4;
     padding: 1px 4px;
     border-radius: 3px;
-    font-size: 9px;
-    color: #0f172a;
+    font-size: 8.6px;
+    color: #16263b;
   }
   .pg-footer {
     position: absolute;
-    bottom: 9mm;
-    left: 16mm;
-    right: 16mm;
+    bottom: 8.5mm;
+    left: 15mm;
+    right: 15mm;
     border-top: 1px solid var(--line);
     padding-top: 4px;
     display: flex;
     justify-content: space-between;
-    font-size: 8.5px;
-    color: #64748b;
+    font-size: 8.2px;
+    color: #64707d;
   }
   .links-bar {
-    font-size: 9px;
-    background: #f1f5f9;
+    font-size: 8.9px;
+    background: var(--soft);
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 7px;
     padding: 7px 10px;
-    margin-top: 10px;
+    margin-top: 9px;
     line-height: 1.55;
   }
-  .links-bar a { color: var(--teal); text-decoration: none; font-weight: 600; word-break: break-all; }
+  .links-bar a { color: var(--copper); text-decoration: none; font-weight: 700; word-break: break-all; }
 
   @media print {
-    body { background: #fff; padding: 0; }
+    body { background: #ffffff; padding: 0; }
     .page { margin: 0; box-shadow: none; width: 210mm; height: 296mm; }
     @page { size: A4; margin: 0; }
   }
@@ -222,12 +242,12 @@
 </head>
 <body>
 
-<!-- ==================== PAGE 1: 1-PAGE CFO MEMO (M6) ==================== -->
 <section class="page">
   <div class="banner">
     <div class="badge-row">
-      <span class="badge">India AI Open · Round 2 · Build</span>
+      <span class="badge badge-slate">India AI Open · Round 2 · Build</span>
       <span class="badge badge-green">Executive Memo · Page 1</span>
+      <span class="badge">316,981 Clean Orders · 42,000 User A/B Test</span>
     </div>
     <h1>Zippto Night Owl: Decision Memo (00:00–04:00 IST)</h1>
     <p>Are midnight grocery deliveries burning cash or building habit? Evidence across 316,981 cleaned orders, 4 cities, and a 42,000-user A/B test.</p>
@@ -236,7 +256,7 @@
   <div class="meta-grid">
     <div><b>To</b>CFO &amp; VP Growth, Zippto</div>
     <div><b>From</b>Aditya Kumar (B.Tech CSIT, 2026)</div>
-    <div><b>Date</b>23 December 2026</div>
+    <div><b>Date</b>24 December 2026</div>
     <div><b>Window Audited</b>3 Aug – 22 Nov 2026 (16 Wks)</div>
   </div>
 
@@ -251,12 +271,12 @@
       <div class="val">-₹6.32 L</div>
       <div class="sub">-₹21.52 / order (29,343 ord)</div>
     </div>
-    <div class="kpi amber">
+    <div class="kpi copper">
       <div class="lbl">Loss from Hyd + Gur</div>
       <div class="val">83.8%</div>
       <div class="sub">-₹5.29 L of total -₹6.32 L</div>
     </div>
-    <div class="kpi">
+    <div class="kpi cobalt">
       <div class="lbl">Free Delivery Lift</div>
       <div class="val">+14.85%</div>
       <div class="sub">₹3.94 L waived (~₹193/extra ord)</div>
@@ -332,11 +352,11 @@
         <td class="num neg">-₹52.14</td>
         <td class="num neg">-₹2,63,896</td>
         <td class="num neg">~-₹2.11 L</td>
-        <td><b>Consolidate 4 → 2 hubs</b>; pause if still below break-even</td>
+        <td><b>Consolidate 4 → 2 hubs</b>; pause if below break-even</td>
       </tr>
     </tbody>
   </table>
-  <p style="font-size:8.7px; color:#64748b; margin-top:-6px;">*Control-fee estimate applies each city's observed control CM/assigned user across all assigned users in that city, minus ₹5.15 L fixed store cost (4 stores × 56 nights × ₹2,300). Actual results may vary with churn, price elasticity, and seasonality.</p>
+  <p style="font-size:8.4px; color:#64707d; margin-top:-5px;">*Control-fee estimate applies each city's observed control CM/assigned user across all assigned users in that city, minus ₹5.15 L fixed store cost (4 stores × 56 nights × ₹2,300). Actual results may vary with churn, price elasticity, and seasonality.</p>
 
   <h2 class="sec">Execution Roadmap &amp; Top Risks</h2>
   <div class="two-col">
@@ -361,20 +381,19 @@
   <div class="links-bar">
     <b>Live Dashboard:</b> <a href="https://zippto-night-owl-aditya.streamlit.app/" target="_blank">https://zippto-night-owl-aditya.streamlit.app/</a><br>
     <b>GitHub Repo:</b> <a href="https://github.com/adityak12322/zippto-night-owl" target="_blank">https://github.com/adityak12322/zippto-night-owl</a> &nbsp;|&nbsp;
-    <b>Contact:</b> <a href="mailto:adityak12322@gmail.com">adityak12322@gmail.com</a>
+    <b>LinkedIn:</b> <a href="https://www.linkedin.com/in/aditya-kumar-a027b9256" target="_blank">linkedin.com/in/aditya-kumar-a027b9256</a>
   </div>
 
   <div class="pg-footer">
     <span>Zippto Night Owl Analytics · India AI Open Round 2</span>
-    <span>Aditya Kumar · B.Tech CSIT (2026 Batch)</span>
+    <span>Aditya Kumar · 24 Dec 2026</span>
     <span>Page 1 of 4</span>
   </div>
 </section>
 
-<!-- ==================== PAGE 2: DATA QUALITY (M1) & 12 SQL ANSWERS (M3) ==================== -->
 <section class="page">
   <h2 class="sec" style="margin-top:0;">M1. Forensic Data Quality Audit (Before → After)</h2>
-  <p style="margin:2px 0 6px 0; color:#334155;">Five planted data quality traps were detected in <code>01_audit.py</code> and resolved deterministically in <code>02_clean_and_solve.py</code> before running SQL metrics or statistical tests. Raw <code>data/</code> files remained untouched.</p>
+  <p style="margin:2px 0 6px 0; color:#374151;">Five planted data quality traps were detected in <code>01_audit.py</code> and resolved deterministically in <code>02_clean_and_solve.py</code> before running SQL metrics or statistical tests. Raw <code>data/</code> files remained untouched.</p>
 
   <table>
     <thead>
@@ -433,7 +452,7 @@
   </div>
 
   <h2 class="sec">M3. Official 12 Business Questions — Verified DuckDB SQL Answers</h2>
-  <p style="margin:2px 0 6px 0; color:#334155;">Reproducible queries live in <code>sql/answers_queries.sql</code> and inside Dashboard Tab 4 (<code>Data &amp; 12 SQL</code>).</p>
+  <p style="margin:2px 0 6px 0; color:#374151;">Reproducible queries live in <code>sql/answers_queries.sql</code> and inside the live dashboard's <b>Data &amp; SQL</b> section.</p>
 
   <table>
     <thead>
@@ -462,7 +481,7 @@
 
   <div class="card" style="margin-top:8px;">
     <b class="head">Quick Check — Core DuckDB Logic (Sample from Q06)</b>
-    <p style="font-family:'JetBrains Mono', monospace; font-size:8.6px; color:#0f172a; white-space:pre-wrap; margin-top:4px;">WITH night_cost AS (SELECT SUM(night_store_cost) AS total_night_store_cost FROM store_nights)
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:8.4px; color:#16263b; white-space:pre-wrap; margin-top:4px;">WITH night_cost AS (SELECT SUM(night_store_cost) AS total_night_store_cost FROM store_nights)
 SELECT CASE WHEN is_night THEN 'Night (00-04 IST)' ELSE 'Day (04-24 IST)' END AS segment,
        ROUND((SUM(cm_before_store) - CASE WHEN is_night THEN MAX(nc.total_night_store_cost) ELSE 0 END) / COUNT(*), 2) AS cm_per_order_inr
 FROM orders_delivered CROSS JOIN night_cost nc
@@ -476,10 +495,9 @@ WHERE since_launch = TRUE GROUP BY is_night;</p>
   </div>
 </section>
 
-<!-- ==================== PAGE 3: UNIT ECONOMICS (M2) & EXPERIMENT (M4) ==================== -->
 <section class="page">
   <h2 class="sec" style="margin-top:0;">M2. Unit Economics Breakdown (Since Launch)</h2>
-  <p style="margin:2px 0 6px 0; color:#334155;">Formula: <code>Net Revenue = 0.22 × (GMV − Discount) + Delivery Fee</code>; <code>CM = Net Revenue − Rider Cost − ₹7 Packaging − Store Cost (night only)</code>.</p>
+  <p style="margin:2px 0 6px 0; color:#374151;">Formula: <code>Net Revenue = 0.22 × (GMV − Discount) + Delivery Fee</code>; <code>CM = Net Revenue − Rider Cost − ₹7 Packaging − Store Cost (night only)</code>.</p>
 
   <div class="two-col">
     <div>
@@ -494,7 +512,7 @@ WHERE since_launch = TRUE GROUP BY is_night;</p>
           <tr><td>22–24 (Late)</td><td class="num">14,656</td><td class="num">₹139.02</td><td class="num">₹42.00</td><td class="num pos">₹90.02</td><td class="num pos">₹90.02</td></tr>
         </tbody>
       </table>
-      <p style="font-size:9px; color:#64748b; margin-top:-6px;">Note: 04:00–06:00 IST reset window has ₹42 rider rate and 0 orders in dataset.</p>
+      <p style="font-size:8.6px; color:#64707d; margin-top:-5px;">Note: 04:00–06:00 IST reset window has ₹42 rider rate and 0 orders in dataset.</p>
     </div>
     <div>
       <h3 class="sub">Night Orders: Fee &amp; Promo Drag (Pre-Store)</h3>
@@ -509,17 +527,17 @@ WHERE since_launch = TRUE GROUP BY is_night;</p>
           <tr><td>Promo: <code>NIGHT15</code></td><td class="num">5,317</td><td class="num">₹59.82</td><td class="num">—</td><td class="num neg">₹37.41</td></tr>
         </tbody>
       </table>
-      <p style="font-size:9px; color:#64748b; margin-top:-6px;"><code>NIGHT15</code> cuts pre-store CM by <strong>₹13.80/order</strong> on 5,317 night orders.</p>
+      <p style="font-size:8.6px; color:#64707d; margin-top:-5px;"><code>NIGHT15</code> cuts pre-store CM by <strong>₹13.80/order</strong> on 5,317 night orders.</p>
     </div>
   </div>
 
   <h3 class="sub">Night Contribution Margin per Order by City (Visual Scale)</h3>
   <div class="bar-chart card">
-    <div class="bar-row"><b>Hyderabad</b><div class="bar-track"><div class="bar-fill" style="width:94%; background:#dc2626;"></div></div><span class="num neg">-₹52.14 (-₹2.64 L)</span></div>
-    <div class="bar-row"><b>Gurugram</b><div class="bar-track"><div class="bar-fill" style="width:91%; background:#ef4444;"></div></div><span class="num neg">-₹50.65 (-₹2.65 L)</span></div>
-    <div class="bar-row"><b>Mumbai</b><div class="bar-track"><div class="bar-fill" style="width:17%; background:#d97706;"></div></div><span class="num neg">-₹9.41 (-₹0.84 L)</span></div>
-    <div class="bar-row"><b>Bengaluru</b><div class="bar-track"><div class="bar-fill" style="width:3.5%; background:#0284c7;"></div></div><span class="num neg">-₹1.77 (-₹0.18 L)</span></div>
-    <p style="font-size:9px; color:#475569; margin:4px 0 0 0;"><b>Break-even volume per store-night:</b> ~<code>47.2</code> orders blended (₹2,300 ÷ ₹48.71) · ~<code>37.1</code> orders at ₹25 fee (₹2,300 ÷ ₹61.99) · ~<code>61.7</code> orders at ₹0 fee. Store extremes: <strong><code>SBEN01</code> +₹0.25/ord</strong> (46.2 ord/night, +₹637 total) vs <strong><code>SHYD02</code> -₹54.05/ord</strong> (22.1 ord/night, -₹67,021 total).</p>
+    <div class="bar-row"><b>Hyderabad</b><div class="bar-track"><div class="bar-fill" style="width:94%; background:#a3263e;"></div></div><span class="num neg">-₹52.14 (-₹2.64 L)</span></div>
+    <div class="bar-row"><b>Gurugram</b><div class="bar-track"><div class="bar-fill" style="width:91%; background:#b93b52;"></div></div><span class="num neg">-₹50.65 (-₹2.65 L)</span></div>
+    <div class="bar-row"><b>Mumbai</b><div class="bar-track"><div class="bar-fill" style="width:17%; background:#c25e28;"></div></div><span class="num neg">-₹9.41 (-₹0.84 L)</span></div>
+    <div class="bar-row"><b>Bengaluru</b><div class="bar-track"><div class="bar-fill" style="width:3.5%; background:#1b6b4a;"></div></div><span class="num neg">-₹1.77 (-₹0.18 L)</span></div>
+    <p style="font-size:8.8px; color:#4a5568; margin:4px 0 0 0;"><b>Break-even volume per store-night:</b> ~<code>47.2</code> orders blended (₹2,300 ÷ ₹48.71) · ~<code>37.1</code> orders at ₹25 fee (₹2,300 ÷ ₹61.99) · ~<code>61.7</code> orders at ₹0 fee. Store extremes: <strong><code>SBEN01</code> +₹0.25/ord</strong> (46.2 ord/night, +₹637 total) vs <strong><code>SHYD02</code> -₹54.05/ord</strong> (22.1 ord/night, -₹67,021 total).</p>
   </div>
 
   <h2 class="sec">Experiment Analysis — Free Delivery (₹0) vs Control (₹25)</h2>
@@ -529,7 +547,7 @@ WHERE since_launch = TRUE GROUP BY is_night;</p>
       <div class="val">p = 0.339</div>
       <div class="sub">21,098 treat vs 20,902 ctrl</div>
     </div>
-    <div class="kpi green">
+    <div class="kpi cobalt">
       <div class="lbl">A/A Pre-Launch</div>
       <div class="val">p = 0.826</div>
       <div class="sub">3.408 vs 3.414 day ord/user</div>
@@ -594,10 +612,9 @@ WHERE since_launch = TRUE GROUP BY is_night;</p>
   </div>
 </section>
 
-<!-- ==================== PAGE 4: AI JUDGMENT (M7), BONUS & ARCHITECTURE ==================== -->
 <section class="page">
   <h2 class="sec" style="margin-top:0;">M7. Honest AI Judgment &amp; Debugging Log</h2>
-  <p style="margin:2px 0 6px 0; color:#334155;">I used an AI coding assistant to speed up Python scripting, DuckDB SQL drafting, and Streamlit CSS/Plotly layout. Every figure was cross-checked against raw audit dumps and SQL outputs — and several genuine AI errors had to be caught and fixed manually:</p>
+  <p style="margin:2px 0 6px 0; color:#374151;">I used AI coding tools to speed up Python scripting, DuckDB SQL drafting, and Streamlit UI layout. Every metric was verified against raw audit dumps and SQL outputs — and real AI defects had to be caught and fixed manually:</p>
 
   <table>
     <thead>
@@ -624,15 +641,15 @@ WHERE since_launch = TRUE GROUP BY is_night;</p>
         <td>Re-sliced after cost enrichment (<code>night_sl_post</code>) and verified output counts against SQL.</td>
       </tr>
       <tr>
-        <td><b><code>app.py</code></b><br>Charts, UI &amp; copy</td>
-        <td>Early drafts showed Plotly legends colliding with chart titles, a false <code>₹0</code> rider-cost dip at 04:00–06:00 IST (actual rate: ₹42), overlapping 3D labels, default Deploy bar clutter, and stray Hinglish text.</td>
-        <td>Caught via visual screenshot review across all 6 tabs; switched to dedicated HTML chart titles, mapped actual <code>RIDER_SCHEDULE</code>, cleaned 3D markers, styled spaced pill tabs, and standardised copy to English.</td>
+        <td><b><code>app.py</code></b><br>UI, charts &amp; contrast</td>
+        <td>Early drafts showed squished <code>st.tabs</code> CSS, invisible hero heading/link from theme override, a false <code>₹0</code> rider dip at 04:00–06:00 IST (actual: ₹42), colliding Plotly legends, and stray Hinglish text.</td>
+        <td>Replaced <code>st.tabs</code> with native column button nav, scoped high-specificity hero styles, added Light/Dark theme toggle, mapped <code>RIDER_SCHEDULE</code> (₹42), moved titles to HTML, standardised English, and offset corner watermark.</td>
       </tr>
     </tbody>
   </table>
 
   <div class="warn-box">
-    <b>Transparency Note on "Ask the Data":</b> Tab 5 uses a deterministic <strong>keyword-routed Q&amp;A helper</strong> backed by verified metrics rather than an external LLM API. This avoids API keys, rate limits, and hallucinated numbers in a public live deployment.
+    <b>Transparency Note on "Ask the Data":</b> The <b>Forecast &amp; Q&amp;A</b> section uses a deterministic <strong>keyword-routed Q&amp;A helper</strong> backed by verified metrics rather than an external LLM API, avoiding API keys, rate limits, and hallucinated numbers in a public live deployment.
   </div>
 
   <h2 class="sec">Bonus Extensions (+30 Scope)</h2>
@@ -646,27 +663,28 @@ WHERE since_launch = TRUE GROUP BY is_night;</p>
       <p>Linear trend on Weeks 9–16 (<code>3,946 → 3,538</code>; slope <strong>-51.6 ord/wk</strong>) projects Wk 17–20 at roughly <code>3,436, 3,384, 3,332, 3,281</code> (~<strong>13,433 total</strong>). Wide 95% t-distribution band reflects small sample (<code>n = 8</code>).</p>
     </div>
     <div class="card">
-      <b class="head">3. Live Chat + SQL Sandbox</b>
-      <p>Dashboard Tab 5 combines the keyword-routed <strong>Ask the Data</strong> helper (quick chips + free text) with a read-only in-memory <strong>DuckDB SQL Sandbox</strong> over 4 live tables (writes/drops blocked).</p>
+      <b class="head">3. Live Q&amp;A + SQL Sandbox</b>
+      <p><b>Forecast &amp; Q&amp;A</b> combines the keyword-routed <strong>Ask the Data</strong> helper (quick chips + free text) with a read-only in-memory <strong>DuckDB SQL Sandbox</strong> over 4 live tables (writes/drops blocked).</p>
     </div>
   </div>
 
   <h2 class="sec">Deliverable Dashboard &amp; Repository Architecture</h2>
   <div class="two-col">
     <div class="card">
-      <b class="head">6-Tab Streamlit App (<code>app.py</code>)</b>
+      <b class="head">6-Section Streamlit App (<code>app.py</code>)</b>
+      <p style="font-size:8.7px; color:#64707d; margin-bottom:3px;">Light / Dark theme toggle · responsive container-query KPI grids · sidebar 30s brief &amp; live filters</p>
       <ul>
-        <li><b>Tab 1 — Overview:</b> KPI cards, margin waterfall, city P&amp;L, 24h demand vs rider curve, City × Hour heatmap, 16-wk area chart.</li>
-        <li><b>Tab 2 — 3D &amp; Simulator:</b> Presets, city store sliders (0–4), P&amp;L gauge, draggable 3D break-even landscape, promo drag chart.</li>
-        <li><b>Tab 3 — Experiment Lab:</b> Forest plot (95% CI), repeat vs trial split, weekly arm lift tracker, uncertainty caveats.</li>
-        <li><b>Tab 4 — Data &amp; 12 SQL:</b> Sankey lineage flow, Q01–Q12 table, DuckDB SQL viewer, 100-row cleaned/raw sample inspector.</li>
-        <li><b>Tab 5 — Forecast &amp; Chat:</b> 4-wk forecast, halo check, Ask the Data Q&amp;A, live read-only DuckDB SQL sandbox.</li>
-        <li><b>Tab 6 — CFO Memo:</b> Downloadable 1-page memo + 3 walkthrough prep answers.</li>
+        <li><b>Overview:</b> KPI cards, margin waterfall, city P&amp;L, 24h demand vs rider curve, City × Hour heatmap, 16-wk area chart.</li>
+        <li><b>Simulator:</b> Presets, sliders, store counts (0–4), P&amp;L gauge, draggable 3D break-even plot, promo drag, 16-store sensitivity notes.</li>
+        <li><b>Experiment:</b> Forest plot (95% CI), repeat vs trial split, weekly arm lift tracker, city summary table, validity caveats.</li>
+        <li><b>Data &amp; SQL:</b> Sankey lineage flow, Q01–Q12 live table, M7 debugging log, DuckDB SQL viewer, 100-row sample inspector.</li>
+        <li><b>Forecast &amp; Q&amp;A:</b> 4-wk forecast, halo check, Q&amp;A helper, live read-only DuckDB SQL sandbox.</li>
+        <li><b>CFO Memo:</b> 1-page brief, city action plan table, <code>.md</code> download, 3 walkthrough Q&amp;As.</li>
       </ul>
     </div>
     <div class="card">
       <b class="head">Repository Pipeline</b>
-      <p style="font-family:'JetBrains Mono', monospace; font-size:8.6px; line-height:1.55; color:#0f172a;">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:8.4px; line-height:1.52; color:#16263b;">
 zippto-night-owl/<br>
 ├── .streamlit/config.toml<br>
 ├── cleaned/<br>
@@ -681,23 +699,23 @@ zippto-night-owl/<br>
 ├── 02_clean_and_solve.py · 03_prepare_repo.py<br>
 ├── app.py · requirements.txt · README.md
       </p>
-      <p style="font-size:8.8px; color:#64748b; margin-top:4px;">Raw <code>data/</code> (~36 MB) and heavy intermediate CSVs are excluded via <code>.gitignore</code>.</p>
+      <p style="font-size:8.5px; color:#64707d; margin-top:4px;">Raw <code>data/</code> (~36 MB) and heavy intermediate CSVs are excluded via <code>.gitignore</code>.</p>
     </div>
   </div>
 
-  <div class="card" style="margin-top:10px; background:#0b1630; color:#e2e8f0; border-color:#0b1630;">
-    <b class="head" style="color:#7dd3fc;">Submitted By &amp; Live Links</b>
+  <div class="card" style="margin-top:9px; background:#16263b; color:#e2e8f0; border-color:#16263b;">
+    <b class="head" style="color:#fcd5b5;">Submitted By &amp; Live Links</b>
     <p style="color:#e2e8f0; line-height:1.6;">
-      <strong>Aditya Kumar</strong> · B.Tech CSIT (2026 Batch) · <a href="mailto:adityak12322@gmail.com" style="color:#7dd3fc;">adityak12322@gmail.com</a><br>
-      Live App: <a href="https://zippto-night-owl-aditya.streamlit.app/" target="_blank" style="color:#6ee7b7;">zippto-night-owl-aditya.streamlit.app</a> &nbsp;|&nbsp;
-      GitHub: <a href="https://github.com/adityak12322/zippto-night-owl" target="_blank" style="color:#7dd3fc;">github.com/adityak12322/zippto-night-owl</a> &nbsp;|&nbsp;
-      LinkedIn: <a href="https://www.linkedin.com/in/aditya-kumar-a027b9256" target="_blank" style="color:#7dd3fc;">aditya-kumar-a027b9256</a>
+      <strong>Aditya Kumar</strong> · B.Tech CSIT (2026 Batch) · <a href="mailto:adityak12322@gmail.com" style="color:#fcd5b5;">adityak12322@gmail.com</a><br>
+      Live App: <a href="https://zippto-night-owl-aditya.streamlit.app/" target="_blank" style="color:#a7f3d0;">zippto-night-owl-aditya.streamlit.app</a> &nbsp;|&nbsp;
+      GitHub: <a href="https://github.com/adityak12322/zippto-night-owl" target="_blank" style="color:#e2e8f0;">github.com/adityak12322/zippto-night-owl</a> &nbsp;|&nbsp;
+      LinkedIn: <a href="https://www.linkedin.com/in/aditya-kumar-a027b9256" target="_blank" style="color:#fcd5b5;">aditya-kumar-a027b9256</a>
     </p>
   </div>
 
   <div class="pg-footer">
     <span>Zippto Night Owl Analytics · AI Judgment, Bonus &amp; Architecture</span>
-    <span>Aditya Kumar · adityak12322@gmail.com</span>
+    <span>Aditya Kumar · 24 Dec 2026</span>
     <span>Page 4 of 4</span>
   </div>
 </section>
