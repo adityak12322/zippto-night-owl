@@ -1999,9 +1999,9 @@ elif active_tab == "Simulator":
                 paper_bgcolor=SURFACE,
                 margin=dict(l=0, r=0, t=8, b=0),
                 scene=dict(
-                    xaxis=dict(title="Orders / night", backgroundcolor=SCENE_BG, gridcolor=SCENE_GRID, tickfont=dict(color=MUTED), titlefont=dict(color=BODY)),
-                    yaxis=dict(title="Avg GMV (₹)", backgroundcolor=SCENE_BG, gridcolor=SCENE_GRID, tickfont=dict(color=MUTED), titlefont=dict(color=BODY)),
-                    zaxis=dict(title="CM / ord (₹)", backgroundcolor=SCENE_BG, gridcolor=SCENE_GRID, tickfont=dict(color=MUTED), titlefont=dict(color=BODY)),
+  xaxis=dict(title=dict(text="Orders / night", font=dict(color=BODY)), backgroundcolor=SCENE_BG, gridcolor=SCENE_GRID, tickfont=dict(color=MUTED)),
+                    yaxis=dict(title=dict(text="Avg GMV (₹)", font=dict(color=BODY)), backgroundcolor=SCENE_BG, gridcolor=SCENE_GRID, tickfont=dict(color=MUTED)),
+                    zaxis=dict(title=dict(text="CM / ord (₹)", font=dict(color=BODY)), backgroundcolor=SCENE_BG, gridcolor=SCENE_GRID, tickfont=dict(color=MUTED)),
                     camera=dict(eye=dict(x=1.55, y=-1.55, z=0.82)),
                 ),
                 legend=dict(orientation="h", yanchor="bottom", y=0.98, x=0.0, font=dict(color=BODY, size=11), bgcolor=LEGEND_SCENE_BG),
