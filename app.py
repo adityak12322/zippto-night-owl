@@ -50,8 +50,9 @@ RIDER_SCHEDULE = {
 st.markdown(
     """
 <style>
+div[data-testid="stMainBlockContainer"],
 .block-container {
-    padding-top: 2.6rem;
+    padding-top: 4.65rem !important;
     padding-bottom: 2.4rem;
     max-width: 1420px;
 }
@@ -508,10 +509,10 @@ def load_data():
 
 @st.cache_data
 def load_raw_sample():
-    raw_p = Path("data/orders.csv")
-    if raw_p.exists():
-        return pd.read_csv(raw_p, nrows=100)
-    return None
+    for p in [Path("data/orders.csv"), Path("data/sample_orders_raw.csv")]:
+        if p.exists():
+            return pd.read_csv(p, nrows=100), p.name
+    return None, None
 
 
 orders, store_nights, store_perf, weekly, users, audit, sql_text = load_data()
@@ -1504,18 +1505,25 @@ elif active_tab == "Data & SQL":
         st.code(sql_blocks[q_pick], language="sql")
 
     with st.expander("Preview Sample Rows (100 Rows — Raw vs Cleaned)"):
-        view_mode = st.radio("Table", ["Cleaned orders_delivered", "Raw orders.csv (local only)"], horizontal=True)
-        if view_mode == "Raw orders.csv (local only)":
-            raw_sample = load_raw_sample()
+        view_mode = st.radio("Table", ["Cleaned orders_delivered", "Raw orders sample"], horizontal=True)
+        if view_mode == "Raw orders sample":
+            raw_sample, raw_src_name = load_raw_sample()
             if raw_sample is not None:
+                st.caption(f"Showing first 100 rows from `data/{raw_src_name}` (before UTC→IST, city, dedup & `-R` fixes).")
                 st.dataframe(raw_sample, use_container_width=True, hide_index=True)
+                st.download_button(
+                    "Download 100-row raw sample (CSV)",
+                    data=raw_sample.to_csv(index=False).encode("utf-8"),
+                    file_name="zippto_raw_sample_100.csv",
+                    mime="text/csv",
+                )
             else:
                 st.info("Raw data/orders.csv (~36 MB) is excluded from deployment via .gitignore to keep the repo lightweight.")
         else:
             cleaned_sample = orders.head(100)
             st.dataframe(cleaned_sample, use_container_width=True, hide_index=True)
             st.download_button(
-                "Download 100-row sample (CSV)",
+                "Download 100-row cleaned sample (CSV)",
                 data=cleaned_sample.to_csv(index=False).encode("utf-8"),
                 file_name="zippto_cleaned_sample_100.csv",
                 mime="text/csv",
