@@ -17,187 +17,19 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-if "theme_mode" not in st.session_state:
-    st.session_state["theme_mode"] = "light"
-
-
-def toggle_theme():
-    st.session_state["theme_mode"] = (
-        "dark" if st.session_state["theme_mode"] == "light" else "light"
-    )
-
-
-is_dark = st.session_state["theme_mode"] == "dark"
-
-# Theme-aware palette tokens: Warm Ivory + Midnight Slate (Light) | Obsidian Slate + Copper (Dark)
-if is_dark:
-    BG = "#0C131F"
-    SURFACE = "#131C2B"
-    SURFACE_ALT = "#1A2538"
-    SIDEBAR_BG = "#101826"
-    BORDER = "#243247"
-    BORDER_STRONG = "#334663"
-    INK = "#F1F5F9"
-    BODY = "#CBD5E1"
-    MUTED = "#94A3B8"
-
-    NAVY = "#5B8EC9"
-    NAVY_SOFT = "#7AA4D6"
-    COPPER = "#E08446"
-    COBALT = "#6096DC"
-    EMERALD = "#36B37E"
-    BURGUNDY = "#E05A73"
-    STONE = "#7E8C9E"
-
-    HERO_BG = "linear-gradient(135deg, #132238 0%, #1B2E4B 58%, #213757 100%)"
-    HERO_BORDER = "#2D4466"
-    HERO_SHADOW = "0 10px 28px rgba(0, 0, 0, 0.42)"
-    VERDICT_BG = "#142B22"
-    VERDICT_BORDER = "#2F7557"
-    VERDICT_TEXT = "#A7F3D0"
-
-    BTN_BG = "#1A2538"
-    BTN_BORDER = "#32435E"
-    BTN_TEXT = "#E2E8F0"
-    BTN_HOVER_BG = "#23324A"
-    BTN_HOVER_BORDER = "#E08446"
-    BTN_HOVER_TEXT = "#FCD5B5"
-    BTN_PRI_BG = "#C25E28"
-    BTN_PRI_BORDER = "#D97736"
-    BTN_PRI_HOVER = "#D97736"
-
-    RADIO_RING = "#64748B"
-    RADIO_FILL = "#E08446"
-    RADIO_HOVER_BG = "#1A2538"
-    TAG_BG = "#24344D"
-    TAG_BORDER = "#3A5275"
-    TAG_TEXT = "#E2E8F0"
-    LINK_COLOR = "#F0A16A"
-
-    KPI_TINTS = {
-        "t-navy": ("#162235", "#273B59", "#6096DC", "#E2E8F0"),
-        "t-copper": ("#271B15", "#523523", "#E08446", "#F8CBA6"),
-        "t-cobalt": ("#152338", "#264066", "#6EA3E6", "#BFDBFE"),
-        "t-emerald": ("#13261F", "#254C3D", "#36B37E", "#A7F3D0"),
-        "t-burgundy": ("#28171E", "#522A38", "#E05A73", "#FECDD3"),
-    }
-
-    CAVEAT_BG = "#241B14"
-    CAVEAT_BORDER = "#5A3A22"
-    CAVEAT_TEXT = "#F5D0B0"
-    CAVEAT_BOLD = "#FDE6D2"
-    CODE_BG = "#1E293B"
-    CODE_TEXT = "#E2E8F0"
-    WM_BG = "rgba(19, 28, 43, 0.92)"
-    WM_BORDER = "#334663"
-    WM_TEXT = "#CBD5E1"
-    WM_LINK = "#F0A16A"
-
-    CHART_GRID = "#1F2C40"
-    CHART_ZERO = "#3A4E6C"
-    HOVER_BG = "#1A2538"
-    HOVER_BORDER = "#3A4E6C"
-    HEAT_SCALE = [[0, "#131C2B"], [0.28, "#1F3552"], [0.58, "#8F5028"], [0.84, "#D97736"], [1, "#F8C291"]]
-    GAUGE_BG = "#1A2538"
-    GAUGE_LOSS_STEP = "rgba(224, 90, 115, 0.24)"
-    GAUGE_GAIN_STEP = "rgba(54, 179, 126, 0.24)"
-    SCENE_BG = "#101826"
-    SCENE_GRID = "#26354C"
-    LEGEND_SCENE_BG = "rgba(19, 28, 43, 0.88)"
-    WF_TOTAL_NEG = "#E05A73"
-    WF_TOTAL_POS = "#36B37E"
-    HR_BAR_COLOR = "rgba(96, 150, 220, 0.72)"
-    HR_BAND_COLOR = "rgba(224, 132, 70, 0.12)"
-    CONTROL_BAR_COLOR = "#64748B"
-    SANKEY_LINE = "#243247"
-    COLOR_SCHEME = "dark"
-else:
-    BG = "#F6F4EF"
-    SURFACE = "#FFFFFF"
-    SURFACE_ALT = "#F8F6F2"
-    SIDEBAR_BG = "#FFFEFC"
-    BORDER = "#E5E0D7"
-    BORDER_STRONG = "#D8D2C7"
-    INK = "#17202E"
-    BODY = "#374151"
-    MUTED = "#64707D"
-
-    NAVY = "#16263B"
-    NAVY_SOFT = "#2B4363"
-    COPPER = "#C25E28"
-    COBALT = "#2E5B94"
-    EMERALD = "#1B6B4A"
-    BURGUNDY = "#A3263E"
-    STONE = "#7C8794"
-
-    HERO_BG = "linear-gradient(135deg, #16263B 0%, #1F3552 60%, #243C5A 100%)"
-    HERO_BORDER = "#16263B"
-    HERO_SHADOW = "0 10px 26px rgba(22, 38, 59, 0.14)"
-    VERDICT_BG = "#FFFFFF"
-    VERDICT_BORDER = "#C8E6D7"
-    VERDICT_TEXT = "#145338"
-
-    BTN_BG = "#FFFFFF"
-    BTN_BORDER = "#D8D2C7"
-    BTN_TEXT = "#1F2D3D"
-    BTN_HOVER_BG = "#FDF4EC"
-    BTN_HOVER_BORDER = "#C25E28"
-    BTN_HOVER_TEXT = "#9A4316"
-    BTN_PRI_BG = "#16263B"
-    BTN_PRI_BORDER = "#16263B"
-    BTN_PRI_HOVER = "#1F3552"
-
-    RADIO_RING = "#94A3B8"
-    RADIO_FILL = "#16263B"
-    RADIO_HOVER_BG = "#F3EFE8"
-    TAG_BG = "#16263B"
-    TAG_BORDER = "#16263B"
-    TAG_TEXT = "#FFFFFF"
-    LINK_COLOR = "#16263B"
-
-    KPI_TINTS = {
-        "t-navy": ("#EFF3F8", "#D2DCE8", "#16263B", "#16263B"),
-        "t-copper": ("#FDF4EC", "#F0D4BC", "#C25E28", "#9A4316"),
-        "t-cobalt": ("#EEF3FA", "#CEDBF0", "#2E5B94", "#204473"),
-        "t-emerald": ("#ECF6F1", "#C2E2D2", "#1B6B4A", "#145338"),
-        "t-burgundy": ("#FBF0F2", "#EBCAD1", "#A3263E", "#7F1D30"),
-    }
-
-    CAVEAT_BG = "#FDF4EC"
-    CAVEAT_BORDER = "#F0D4BC"
-    CAVEAT_TEXT = "#7C3511"
-    CAVEAT_BOLD = "#5E260A"
-    CODE_BG = "#F1ECE4"
-    CODE_TEXT = "#16263B"
-    WM_BG = "rgba(255, 255, 255, 0.94)"
-    WM_BORDER = "#D8D2C7"
-    WM_TEXT = "#334155"
-    WM_LINK = "#C25E28"
-
-    CHART_GRID = "#F1EDE7"
-    CHART_ZERO = "#CBD5E1"
-    HOVER_BG = "#FFFFFF"
-    HOVER_BORDER = "#D8D2C7"
-    HEAT_SCALE = [[0, "#FAF8F5"], [0.22, "#F2DEC9"], [0.5, "#D98A4E"], [0.78, "#2B4363"], [1, "#16263B"]]
-    GAUGE_BG = "#FAF8F5"
-    GAUGE_LOSS_STEP = "#F5D9DF"
-    GAUGE_GAIN_STEP = "#D4EBE0"
-    SCENE_BG = "#FAF8F5"
-    SCENE_GRID = "#E5E0D7"
-    LEGEND_SCENE_BG = "rgba(255, 255, 255, 0.88)"
-    WF_TOTAL_NEG = "#7F1D30"
-    WF_TOTAL_POS = "#16263B"
-    HR_BAR_COLOR = "rgba(22, 38, 59, 0.78)"
-    HR_BAND_COLOR = "rgba(194, 94, 40, 0.08)"
-    CONTROL_BAR_COLOR = "#9CA3AF"
-    SANKEY_LINE = "#CBD5E1"
-    COLOR_SCHEME = "light"
+# Balanced accent colors tuned for readability in both native Streamlit Light & Dark themes
+TEAL = "#0E8A7E"
+AMBER = "#C26D15"
+BLUE = "#3B7BE0"
+GREEN = "#198A48"
+ROSE = "#D13B52"
+SLATE = "#7A8699"
 
 CITY_COLORS = {
-    "Bengaluru": EMERALD,
-    "Mumbai": COPPER,
-    "Gurugram": COBALT,
-    "Hyderabad": BURGUNDY,
+    "Bengaluru": GREEN,
+    "Mumbai": AMBER,
+    "Gurugram": BLUE,
+    "Hyderabad": ROSE,
 }
 
 CITY_SHORT = {
@@ -214,1006 +46,358 @@ RIDER_SCHEDULE = {
     **{h: 42.0 for h in range(22, 24)},
 }
 
-kpi_css_rules = "\n".join(
-    f".{cls} {{ background: {bg}; border-color: {bd}; border-top: 3px solid {top}; }}\n"
-    f".{cls} .kpi-val {{ color: {val_c}; }}"
-    for cls, (bg, bd, top, val_c) in KPI_TINTS.items()
-)
-
-# Unified native widget styling applied in BOTH Light and Dark modes
-# (keeps sidebar, radios, multiselect, tags, inputs, dropdowns, and expanders crisp even if config.toml is stale)
-unified_widget_css = f"""
-/* Sidebar container & text colors */
-section[data-testid="stSidebar"] {{
-    color-scheme: {COLOR_SCHEME};
-}}
-
-section[data-testid="stSidebar"] h1,
-section[data-testid="stSidebar"] h2,
-section[data-testid="stSidebar"] h3,
-section[data-testid="stSidebar"] h4,
-section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
-section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] span,
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] label p,
-section[data-testid="stSidebar"] label span,
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] h3,
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] p,
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] li,
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] b,
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] strong {{
-    color: {INK} !important;
-}}
-
-section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button,
-section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] svg,
-header[data-testid="stHeader"] button,
-header[data-testid="stHeader"] svg {{
-    color: {INK} !important;
-    fill: {INK} !important;
-}}
-
-/* Radio buttons (explicit outer ring, inner dot, and labels across Streamlit versions) */
-div[data-testid="stRadio"] [data-testid="stWidgetLabel"] p {{
-    color: {INK} !important;
-    font-weight: 600 !important;
-}}
-
-div[data-testid="stRadio"] div[role="radiogroup"] label {{
-    background: transparent !important;
-    border-radius: 7px !important;
-    padding: 3px 6px 3px 2px !important;
-    margin-bottom: 1px !important;
-}}
-
-div[data-testid="stRadio"] div[role="radiogroup"] label:hover {{
-    background: {RADIO_HOVER_BG} !important;
-}}
-
-div[data-testid="stRadio"] div[role="radiogroup"] label p,
-div[data-testid="stRadio"] div[role="radiogroup"] label span,
-div[data-testid="stRadio"] div[role="radiogroup"] label > div:last-child,
-div[data-testid="stRadio"] div[role="radiogroup"] label > div:last-child * {{
-    color: {BODY} !important;
-    -webkit-text-fill-color: {BODY} !important;
-}}
-
-div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p,
-div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) > div:last-child,
-div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) > div:last-child * {{
-    color: {INK} !important;
-    -webkit-text-fill-color: {INK} !important;
-    font-weight: 600 !important;
-}}
-
-div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {{
-    background: {SURFACE} !important;
-    background-color: {SURFACE} !important;
-    border: 2px solid {RADIO_RING} !important;
-    box-shadow: none !important;
-}}
-
-div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child > div {{
-    background: transparent !important;
-    background-color: transparent !important;
-}}
-
-div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) > div:first-child,
-div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"] > div:first-child {{
-    background: {RADIO_FILL} !important;
-    background-color: {RADIO_FILL} !important;
-    border: 2px solid {RADIO_FILL} !important;
-}}
-
-div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) > div:first-child > div,
-div[data-testid="stRadio"] div[role="radiogroup"] label[aria-checked="true"] > div:first-child > div {{
-    background: #FFFFFF !important;
-    background-color: #FFFFFF !important;
-    width: 6px !important;
-    height: 6px !important;
-}}
-
-/* Form wrapper (Ask the Data form card) */
-div[data-testid="stForm"] {{
-    background: {SURFACE} !important;
-    background-color: {SURFACE} !important;
-    border: 1px solid {BORDER} !important;
-    border-radius: 11px !important;
-}}
-
-/* TextArea (DuckDB SQL Sandbox), TextInput (Quick Q&A), Multiselect & Selectbox */
-div[data-testid="stWidgetLabel"] p,
-div[data-testid="stWidgetLabel"] label {{
-    color: {INK} !important;
-}}
-
-div[data-testid="stTextArea"] [data-testid="stTextAreaRootElement"],
-div[data-testid="stTextArea"] div[data-baseweb="textarea"],
-div[data-testid="stTextArea"] div[data-baseweb="base-input"],
-div[data-testid="stTextArea"] textarea,
-div[data-testid="stTextInput"] [data-testid="stTextInputRootElement"],
-div[data-testid="stTextInput"] div[data-baseweb="input"],
-div[data-testid="stTextInput"] div[data-baseweb="base-input"],
-div[data-testid="stTextInput"] input,
-div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-.stApp textarea,
-.stApp input[type="text"] {{
-    background: {SURFACE_ALT} !important;
-    background-color: {SURFACE_ALT} !important;
-    color: {INK} !important;
-    -webkit-text-fill-color: {INK} !important;
-    caret-color: {INK} !important;
-}}
-
-div[data-testid="stTextArea"] [data-testid="stTextAreaRootElement"],
-div[data-testid="stTextInput"] [data-testid="stTextInputRootElement"],
-div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {{
-    border: 1px solid {BORDER_STRONG} !important;
-    border-radius: 9px !important;
-}}
-
-div[data-testid="stTextArea"] [data-testid="stTextAreaRootElement"]:focus-within,
-div[data-testid="stTextInput"] [data-testid="stTextInputRootElement"]:focus-within,
-div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div:focus-within,
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {{
-    border-color: {COPPER} !important;
-    box-shadow: 0 0 0 1px {COPPER} !important;
-}}
-
-/* Clear any nested white inner wrapper inside BaseWeb select/input/textarea */
-div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div div,
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div div {{
-    background: transparent !important;
-    background-color: transparent !important;
-    color: {INK} !important;
-    -webkit-text-fill-color: {INK} !important;
-}}
-
-div[data-testid="stTextArea"] textarea {{
-    font-family: 'IBM Plex Mono', monospace !important;
-    font-size: 12.5px !important;
-    line-height: 1.55 !important;
-    border: none !important;
-}}
-
-div[data-testid="stTextInput"] input {{
-    border: none !important;
-}}
-
-div[data-testid="stTextArea"] textarea::placeholder,
-div[data-testid="stTextInput"] input::placeholder,
-div[data-testid="stMultiSelect"] input::placeholder {{
-    color: {MUTED} !important;
-    -webkit-text-fill-color: {MUTED} !important;
-    opacity: 1 !important;
-}}
-
-div[data-testid="stTextArea"] textarea::selection,
-div[data-testid="stTextInput"] input::selection {{
-    background-color: {COPPER} !important;
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-}}
-
-div[data-testid="InputInstructions"],
-div[data-testid="InputInstructions"] span {{
-    background: transparent !important;
-    color: {MUTED} !important;
-    -webkit-text-fill-color: {MUTED} !important;
-}}
-
-div[data-baseweb="select"] input,
-div[data-baseweb="select"] div[value],
-div[data-baseweb="select"] [aria-selected] {{
-    color: {INK} !important;
-    -webkit-text-fill-color: {INK} !important;
-}}
-
-div[data-baseweb="select"] svg {{
-    fill: {MUTED} !important;
-    color: {MUTED} !important;
-}}
-
-/* Multiselect tags */
-span[data-baseweb="tag"] {{
-    background-color: {TAG_BG} !important;
-    border: 1px solid {TAG_BORDER} !important;
-    border-radius: 7px !important;
-    color: {TAG_TEXT} !important;
-}}
-
-span[data-baseweb="tag"] span,
-span[data-baseweb="tag"] > span {{
-    color: {TAG_TEXT} !important;
-    -webkit-text-fill-color: {TAG_TEXT} !important;
-}}
-
-span[data-baseweb="tag"] svg {{
-    fill: {TAG_TEXT} !important;
-    color: {TAG_TEXT} !important;
-}}
-
-/* Dropdown popovers */
-div[data-baseweb="popover"],
-div[data-baseweb="popover"] > div,
-div[data-baseweb="popover"] ul[role="listbox"],
-ul[data-baseweb="menu"] {{
-    background-color: {SURFACE} !important;
-    border: 1px solid {BORDER_STRONG} !important;
-    color: {INK} !important;
-}}
-
-div[data-baseweb="popover"] li[role="option"],
-ul[data-baseweb="menu"] li {{
-    background-color: {SURFACE} !important;
-    color: {INK} !important;
-}}
-
-div[data-baseweb="popover"] li[role="option"]:hover,
-div[data-baseweb="popover"] li[role="option"][aria-selected="true"],
-ul[data-baseweb="menu"] li:hover {{
-    background-color: {SURFACE_ALT} !important;
-    color: {INK} !important;
-}}
-
-/* Form Submit Button ("Ask" inside Quick Q&A) */
-div[data-testid="stFormSubmitButton"] button,
-button[data-testid="stBaseButton-secondaryFormSubmit"],
-button[data-testid="baseButton-secondaryFormSubmit"] {{
-    border-radius: 9px !important;
-    border: 1px solid {BTN_BORDER} !important;
-    background: {BTN_BG} !important;
-    background-color: {BTN_BG} !important;
-    color: {BTN_TEXT} !important;
-    font-weight: 600 !important;
-    font-size: 13px !important;
-    transition: all 0.15s ease !important;
-}}
-
-div[data-testid="stFormSubmitButton"] button p,
-button[data-testid="stBaseButton-secondaryFormSubmit"] p,
-button[data-testid="baseButton-secondaryFormSubmit"] p {{
-    color: {BTN_TEXT} !important;
-    -webkit-text-fill-color: {BTN_TEXT} !important;
-}}
-
-div[data-testid="stFormSubmitButton"] button:hover,
-button[data-testid="stBaseButton-secondaryFormSubmit"]:hover,
-button[data-testid="baseButton-secondaryFormSubmit"]:hover {{
-    border-color: {BTN_HOVER_BORDER} !important;
-    background: {BTN_HOVER_BG} !important;
-    background-color: {BTN_HOVER_BG} !important;
-    color: {BTN_HOVER_TEXT} !important;
-}}
-
-div[data-testid="stFormSubmitButton"] button:hover p,
-button[data-testid="stBaseButton-secondaryFormSubmit"]:hover p,
-button[data-testid="baseButton-secondaryFormSubmit"]:hover p {{
-    color: {BTN_HOVER_TEXT} !important;
-    -webkit-text-fill-color: {BTN_HOVER_TEXT} !important;
-}}
-
-/* Sliders, captions, expanders, markdown body, alerts, chat messages */
-div[data-testid="stSlider"] label p,
-div[data-testid="stSlider"] div[data-testid="stTickBarMin"],
-div[data-testid="stSlider"] div[data-testid="stTickBarMax"],
-div[data-testid="stSlider"] [data-testid="stThumbValue"] {{
-    color: {BODY} !important;
-}}
-
-div[data-testid="stCaptionContainer"] p {{
-    color: {MUTED} !important;
-}}
-
-div[data-testid="stMarkdownContainer"] code {{
-    background-color: {CODE_BG} !important;
-    color: {CODE_TEXT} !important;
-}}
-
-div[data-testid="stExpander"] summary,
-div[data-testid="stExpander"] summary span,
-div[data-testid="stExpander"] summary p,
-div[data-testid="stExpander"] summary svg {{
-    color: {INK} !important;
-    fill: {INK} !important;
-}}
-
-div[data-testid="stExpander"] [data-testid="stExpanderDetails"] p,
-div[data-testid="stExpander"] [data-testid="stExpanderDetails"] li {{
-    color: {BODY} !important;
-}}
-
-div[data-testid="stMarkdownContainer"] h2,
-div[data-testid="stMarkdownContainer"] h3,
-div[data-testid="stMarkdownContainer"] h4 {{
-    color: {INK};
-}}
-
-div[data-testid="stMarkdownContainer"] p,
-div[data-testid="stMarkdownContainer"] li {{
-    color: {BODY};
-}}
-
-div[data-testid="stChatMessage"] {{
-    background-color: {SURFACE_ALT} !important;
-    border: 1px solid {BORDER} !important;
-    border-radius: 10px !important;
-}}
-
-div[data-testid="stChatMessage"] p {{
-    color: {INK} !important;
-}}
-
-[data-testid="stAlert"] {{
-    background-color: {SURFACE_ALT} !important;
-    border: 1px solid {BORDER_STRONG} !important;
-    color: {INK} !important;
-}}
-
-[data-testid="stAlert"] p {{
-    color: {INK} !important;
-}}
-
-div[data-testid="stCode"] pre {{
-    background-color: {CODE_BG} !important;
-    color: {CODE_TEXT} !important;
-    border: 1px solid {BORDER} !important;
-    border-radius: 8px !important;
-}}
-"""
+# Minimal theme-neutral CSS: keeps Streamlit's native System / Light / Dark menu & widgets untouched
 st.markdown(
-    f"""
+    """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap');
-
-html, body, [class*="css"] {{
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-}}
-
-.stApp {{
-    background-color: {BG};
-    color: {INK};
-    color-scheme: {COLOR_SCHEME};
-}}
-
-.block-container {{
-    padding-top: 0.9rem;
-    padding-bottom: 3.6rem;
+.block-container {
+    padding-top: 2.6rem;
+    padding-bottom: 2.4rem;
     max-width: 1420px;
-}}
+}
 
-header[data-testid="stHeader"] {{
-    background: transparent !important;
-    border-bottom: none !important;
-    box-shadow: none !important;
-    height: 2.1rem !important;
-}}
+/* Clean transparent title header (no dark/black background box) */
+.page-header {
+    padding: 0 0 14px 0;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.24);
+}
 
-footer,
-[data-testid="stDecoration"],
-[data-testid="stAppDeployButton"],
-.stAppDeployButton,
-[data-testid="stToolbarActions"],
-[data-testid="stMainMenu"],
-[data-testid="stStatusWidget"],
-#MainMenu {{
-    display: none !important;
-    visibility: hidden !important;
-}}
-
-section[data-testid="stSidebar"] {{
-    background-color: {SIDEBAR_BG} !important;
-    border-right: 1px solid {BORDER} !important;
-}}
-
-section[data-testid="stSidebar"] [data-testid="stExpander"] {{
-    background: {SURFACE_ALT} !important;
-    border: 1px solid {BORDER} !important;
-    border-radius: 10px !important;
-    margin: 8px 0 !important;
-}}
-
-[data-testid="stVerticalBlockBorderWrapper"] {{
-    background-color: {SURFACE};
-    border: 1px solid {BORDER} !important;
-    border-radius: 13px !important;
-    padding: 15px 18px 10px 18px !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.045);
-}}
-
-[data-testid="stExpander"] {{
-    background: {SURFACE} !important;
-    border: 1px solid {BORDER} !important;
-    border-radius: 10px !important;
-}}
-
-[data-testid="stExpander"] summary {{
-    color: {INK} !important;
-    font-weight: 600 !important;
-}}
-
-.topbar-meta {{
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.045em;
-    text-transform: uppercase;
-    color: {MUTED};
-    padding-top: 9px;
-}}
-
-/* High-specificity hero banner rules (stays crisp white on dark slate in BOTH themes) */
-.hero-card {{
-    position: relative;
-    overflow: hidden;
-    background: {HERO_BG};
-    border: 1px solid {HERO_BORDER};
-    border-radius: 16px;
-    padding: 20px 26px 18px 26px;
-    margin-top: 2px;
-    margin-bottom: 14px;
-    box-shadow: {HERO_SHADOW};
-}}
-
-.hero-card::before {{
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3.5px;
-    background: linear-gradient(90deg, #D97736 0%, #E7A064 45%, #3E8E72 100%);
-}}
-
-.hero-pills {{
+.header-pills {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 11px;
-}}
+    margin-bottom: 8px;
+}
 
-.hero-card .pill-live {{
+.pill-live {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(27, 107, 74, 0.36);
-    border: 1px solid rgba(110, 231, 183, 0.50);
-    color: #A7F3D0 !important;
-    -webkit-text-fill-color: #A7F3D0 !important;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 3px 10px;
-    border-radius: 999px;
-}}
-
-.live-dot {{
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #34D399;
-    display: inline-block;
-}}
-
-.hero-card .pill-meta {{
-    display: inline-flex;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.13);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #E2E8F0 !important;
-    -webkit-text-fill-color: #E2E8F0 !important;
-    font-size: 10px;
+    background: rgba(25, 138, 72, 0.12);
+    border: 1px solid rgba(25, 138, 72, 0.35);
+    color: #198A48;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    padding: 3px 10px;
+    padding: 2px 10px;
     border-radius: 999px;
-}}
+}
 
-.hero-card .pill-scope {{
+.live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #198A48;
+    display: inline-block;
+}
+
+.pill-meta {
     display: inline-flex;
     align-items: center;
-    background: rgba(217, 119, 54, 0.24);
-    border: 1px solid rgba(235, 162, 108, 0.52);
-    color: #FCD5B5 !important;
-    -webkit-text-fill-color: #FCD5B5 !important;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 3px 10px;
-    border-radius: 999px;
-}}
-
-.hero-card a.pill-author,
-.hero-card a.pill-author:link,
-.hero-card a.pill-author:visited,
-section.main div[data-testid="stMarkdownContainer"] .hero-card a.pill-author,
-div[data-testid="stMarkdownContainer"] .hero-card a.pill-author,
-div[data-testid="stMarkdownContainer"] .hero-card a.pill-author * {{
-    display: inline-flex;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.34);
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
+    background: rgba(128, 128, 128, 0.10);
+    border: 1px solid rgba(128, 128, 128, 0.24);
     font-size: 10.5px;
     font-weight: 600;
-    padding: 3px 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 10px;
     border-radius: 999px;
-    text-decoration: none !important;
-    transition: background 0.15s ease;
-}}
+}
 
-.hero-card a.pill-author:hover,
-div[data-testid="stMarkdownContainer"] .hero-card a.pill-author:hover {{
-    background: rgba(255, 255, 255, 0.26);
-    color: #FFFFFF !important;
-}}
+.pill-scope {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(194, 109, 21, 0.10);
+    border: 1px solid rgba(194, 109, 21, 0.32);
+    color: #C26D15;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
 
-.hero-main {{
+.header-main {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 14px;
-}}
+    gap: 12px;
+}
 
-section.main div[data-testid="stMarkdownContainer"] .hero-card h1.hero-title,
-div[data-testid="stMarkdownContainer"] .hero-card h1.hero-title,
-.hero-card h1.hero-title,
-.hero-card h1.hero-title * {{
-    font-size: clamp(1.45rem, 2.15vw, 1.88rem) !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.025em !important;
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    margin: 0 0 6px 0 !important;
-    padding: 0 !important;
-    line-height: 1.18 !important;
-}}
+.page-title {
+    font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px 0;
+    line-height: 1.18;
+}
 
-section.main div[data-testid="stMarkdownContainer"] .hero-card p.hero-desc,
-div[data-testid="stMarkdownContainer"] .hero-card p.hero-desc,
-.hero-card p.hero-desc {{
-    font-size: 13.5px !important;
-    color: #DCE5F0 !important;
-    -webkit-text-fill-color: #DCE5F0 !important;
-    margin: 0 !important;
-    max-width: 820px;
-    line-height: 1.48 !important;
-}}
+.page-desc {
+    font-size: 13.5px;
+    opacity: 0.78;
+    margin: 0;
+    line-height: 1.4;
+}
 
-.hero-card .verdict-chip {{
-    background: {VERDICT_BG};
-    border: 1px solid {VERDICT_BORDER};
-    color: {VERDICT_TEXT} !important;
-    -webkit-text-fill-color: {VERDICT_TEXT} !important;
+.verdict-chip {
+    background: rgba(25, 138, 72, 0.12);
+    border: 1px solid rgba(25, 138, 72, 0.38);
+    color: #198A48;
     font-size: 12px;
     font-weight: 700;
-    padding: 7px 14px;
+    padding: 6px 14px;
     border-radius: 999px;
     white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
-}}
+}
 
-/* Spaced native buttons (nav bar + controls across Streamlit versions) */
-.stButton > button,
-.stDownloadButton > button,
-button[data-testid="stBaseButton-secondary"],
-button[data-testid="baseButton-secondary"] {{
-    border-radius: 10px;
-    border: 1px solid {BTN_BORDER};
-    background-color: {BTN_BG};
-    color: {BTN_TEXT};
-    font-weight: 600;
-    font-size: 13px;
-    padding: 0.46rem 0.72rem;
-    white-space: nowrap;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-    transition: all 0.15s ease;
-}}
-
-.stButton > button p,
-.stDownloadButton > button p,
-button[data-testid="stBaseButton-secondary"] p,
-button[data-testid="baseButton-secondary"] p {{
-    color: {BTN_TEXT} !important;
-    -webkit-text-fill-color: {BTN_TEXT} !important;
-}}
-
-.stButton > button:hover,
-.stDownloadButton > button:hover,
-button[data-testid="stBaseButton-secondary"]:hover,
-button[data-testid="baseButton-secondary"]:hover {{
-    border-color: {BTN_HOVER_BORDER};
-    color: {BTN_HOVER_TEXT};
-    background-color: {BTN_HOVER_BG};
-    transform: translateY(-1px);
-}}
-
-.stButton > button:hover p,
-.stDownloadButton > button:hover p,
-button[data-testid="stBaseButton-secondary"]:hover p,
-button[data-testid="baseButton-secondary"]:hover p {{
-    color: {BTN_HOVER_TEXT} !important;
-    -webkit-text-fill-color: {BTN_HOVER_TEXT} !important;
-}}
-
-.stButton > button[kind="primary"],
-.stDownloadButton > button[kind="primary"],
-button[data-testid="stBaseButton-primary"],
-button[data-testid="baseButton-primary"] {{
-    background-color: {BTN_PRI_BG} !important;
-    border-color: {BTN_PRI_BORDER} !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(22, 38, 59, 0.24) !important;
-}}
-
-.stButton > button[kind="primary"] p,
-.stDownloadButton > button[kind="primary"] p,
-button[data-testid="stBaseButton-primary"] p,
-button[data-testid="baseButton-primary"] p {{
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-}}
-
-.stButton > button[kind="primary"]:hover,
-.stDownloadButton > button[kind="primary"]:hover,
-button[data-testid="stBaseButton-primary"]:hover,
-button[data-testid="baseButton-primary"]:hover {{
-    background-color: {BTN_PRI_HOVER} !important;
-    border-color: #D97736 !important;
-    color: #FFFFFF !important;
-}}
-
-.stButton > button[kind="primary"]:hover p,
-.stDownloadButton > button[kind="primary"]:hover p,
-button[data-testid="stBaseButton-primary"]:hover p,
-button[data-testid="baseButton-primary"]:hover p {{
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-}}
-
-.nav-divider {{
+.nav-divider {
     height: 1px;
-    background: {BORDER};
-    margin: 4px 0 14px 0;
-}}
+    background: rgba(128, 128, 128, 0.22);
+    margin: 6px 0 14px 0;
+}
 
-/* Container-aware KPI grids respond smoothly to sidebar resize */
-.kpi-zone {{
+.stButton > button,
+.stDownloadButton > button {
+    border-radius: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Container-aware KPI cards adapt to both native Light and Dark themes */
+.kpi-zone {
     container-type: inline-size;
     width: 100%;
     margin: 2px 0 14px 0;
-}}
+}
 
-.kpi-grid {{
+.kpi-grid {
     display: grid;
     gap: 12px;
     align-items: stretch;
     width: 100%;
-}}
+}
 
-.kpi-grid-5 {{ grid-template-columns: repeat(5, minmax(0, 1fr)); }}
-.kpi-grid-4 {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }}
-.kpi-grid-3 {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
-.note-grid {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }}
+.kpi-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.kpi-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.note-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 
-.kpi-card {{
+.kpi-card {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     height: 100%;
-    min-height: 102px;
+    min-height: 100px;
     min-width: 0;
     padding: 14px 16px;
-    border-radius: 13px;
-    border: 1px solid {BORDER};
-    background: {SURFACE};
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.045);
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-}}
+    border-radius: 12px;
+    border: 1px solid rgba(128, 128, 128, 0.24);
+    background: rgba(128, 128, 128, 0.05);
+}
 
-.kpi-card:hover {{
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.10);
-}}
-
-.kpi-label {{
+.kpi-label {
     font-size: 10.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.045em;
-    color: {MUTED};
+    opacity: 0.72;
     line-height: 1.25;
-}}
+}
 
-.kpi-val {{
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: clamp(1.04rem, 1.9cqi, 1.38rem);
+.kpi-val {
+    font-size: clamp(1.06rem, 1.9cqi, 1.38rem);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     margin: 7px 0 5px 0;
     line-height: 1.15;
     white-space: nowrap;
-}}
+}
 
-.kpi-note {{
+.kpi-note {
     font-size: 11.5px;
-    color: {BODY};
+    opacity: 0.78;
     line-height: 1.32;
     margin-top: auto;
-}}
+}
 
-{kpi_css_rules}
+.t-teal { background: rgba(14, 138, 126, 0.08); border-color: rgba(14, 138, 126, 0.28); border-top: 3px solid #0E8A7E; }
+.t-teal .kpi-val { color: #0E8A7E; }
 
-@container (max-width: 960px) {{
-    .kpi-grid-5 {{ grid-template-columns: repeat(6, minmax(0, 1fr)); }}
+.t-amber { background: rgba(194, 109, 21, 0.08); border-color: rgba(194, 109, 21, 0.28); border-top: 3px solid #C26D15; }
+.t-amber .kpi-val { color: #C26D15; }
+
+.t-blue { background: rgba(59, 123, 224, 0.08); border-color: rgba(59, 123, 224, 0.28); border-top: 3px solid #3B7BE0; }
+.t-blue .kpi-val { color: #3B7BE0; }
+
+.t-green { background: rgba(25, 138, 72, 0.08); border-color: rgba(25, 138, 72, 0.28); border-top: 3px solid #198A48; }
+.t-green .kpi-val { color: #198A48; }
+
+.t-rose { background: rgba(209, 59, 82, 0.08); border-color: rgba(209, 59, 82, 0.28); border-top: 3px solid #D13B52; }
+.t-rose .kpi-val { color: #D13B52; }
+
+@container (max-width: 960px) {
+    .kpi-grid-5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .kpi-grid-5 > .kpi-card:nth-child(1),
     .kpi-grid-5 > .kpi-card:nth-child(2),
-    .kpi-grid-5 > .kpi-card:nth-child(3) {{ grid-column: span 2; }}
+    .kpi-grid-5 > .kpi-card:nth-child(3) { grid-column: span 2; }
     .kpi-grid-5 > .kpi-card:nth-child(4),
-    .kpi-grid-5 > .kpi-card:nth-child(5) {{ grid-column: span 3; }}
-    .kpi-val {{ font-size: 1.24rem; }}
-}}
+    .kpi-grid-5 > .kpi-card:nth-child(5) { grid-column: span 3; }
+    .kpi-val { font-size: 1.24rem; }
+}
 
-@container (max-width: 820px) {{
-    .kpi-grid-4 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-}}
+@container (max-width: 820px) {
+    .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
-@container (max-width: 680px) {{
-    .note-grid {{ grid-template-columns: 1fr; }}
-    .kpi-grid-3 {{ grid-template-columns: 1fr; }}
-}}
+@container (max-width: 680px) {
+    .note-grid { grid-template-columns: 1fr; }
+    .kpi-grid-3 { grid-template-columns: 1fr; }
+}
 
-@container (max-width: 560px) {{
+@container (max-width: 560px) {
     .kpi-grid-5,
-    .kpi-grid-4 {{ grid-template-columns: 1fr; }}
-    .kpi-grid-5 > .kpi-card {{ grid-column: span 1 !important; }}
-}}
+    .kpi-grid-4 { grid-template-columns: 1fr; }
+    .kpi-grid-5 > .kpi-card { grid-column: span 1 !important; }
+}
 
-.summary-bar {{
-    background: {SURFACE};
-    border: 1px solid {BORDER};
-    border-left: 4px solid {COPPER};
-    border-radius: 11px;
+.summary-bar {
+    background: rgba(128, 128, 128, 0.06);
+    border: 1px solid rgba(128, 128, 128, 0.22);
+    border-left: 4px solid #C26D15;
+    border-radius: 10px;
     padding: 12px 16px;
     margin: 2px 0 14px 0;
     font-size: 13px;
-    color: {BODY};
     line-height: 1.5;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.035);
-}}
+}
 
-.summary-bar strong {{ color: {INK}; }}
-
-.note-card {{
-    background: {SURFACE};
-    border: 1px solid {BORDER};
-    border-left: 3.5px solid {STONE};
-    border-radius: 11px;
+.note-card {
+    background: rgba(128, 128, 128, 0.05);
+    border: 1px solid rgba(128, 128, 128, 0.22);
+    border-left: 3.5px solid #7A8699;
+    border-radius: 10px;
     padding: 13px 15px;
     height: 100%;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.035);
-}}
+}
 
-.note-card.nc-copper {{ border-left-color: {COPPER}; }}
-.note-card.nc-burgundy {{ border-left-color: {BURGUNDY}; }}
-.note-card.nc-navy {{ border-left-color: {NAVY}; }}
+.note-card.nc-amber { border-left-color: #C26D15; }
+.note-card.nc-rose { border-left-color: #D13B52; }
+.note-card.nc-blue { border-left-color: #3B7BE0; }
 
-.note-title {{
+.note-title {
     font-size: 12.5px;
     font-weight: 700;
-    color: {INK};
     margin-bottom: 4px;
-}}
+}
 
-.note-body {{
+.note-body {
     font-size: 12.5px;
-    color: {BODY};
+    opacity: 0.85;
     line-height: 1.46;
     margin: 0;
-}}
+}
 
-.chart-head {{
+.chart-head {
     font-size: 14px;
     font-weight: 700;
-    color: {INK};
     margin: 0 0 2px 0;
     line-height: 1.3;
-}}
+}
 
-.chart-sub {{
+.chart-sub {
     font-size: 12px;
-    color: {MUTED};
+    opacity: 0.72;
     margin: 0 0 8px 0;
     line-height: 1.38;
-}}
+}
 
-.caveat-box {{
-    background: {CAVEAT_BG};
-    border: 1px solid {CAVEAT_BORDER};
-    border-left: 4px solid {COPPER};
+.caveat-box {
+    background: rgba(194, 109, 21, 0.09);
+    border: 1px solid rgba(194, 109, 21, 0.30);
+    border-left: 4px solid #C26D15;
     border-radius: 10px;
     padding: 12px 16px;
     font-size: 12.5px;
-    color: {CAVEAT_TEXT};
     line-height: 1.5;
     margin-top: 8px;
-}}
+}
 
-.caveat-box b {{ color: {CAVEAT_BOLD}; }}
-
-.memo-sheet {{
-    background: {SURFACE};
-    border: 1px solid {BORDER_STRONG};
-    border-radius: 14px;
-    padding: 26px 30px;
-    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.055);
-    color: {BODY};
+.memo-sheet {
+    background: rgba(128, 128, 128, 0.05);
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 12px;
+    padding: 24px 28px;
     font-size: 13.5px;
     line-height: 1.62;
-}}
+}
 
-.memo-top {{
+.memo-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     flex-wrap: wrap;
     gap: 12px;
-    border-bottom: 1px solid {BORDER};
+    border-bottom: 1px solid rgba(128, 128, 128, 0.22);
     padding-bottom: 14px;
     margin-bottom: 16px;
-}}
+}
 
-.memo-sheet h2,
-div[data-testid="stMarkdownContainer"] .memo-sheet h2 {{
-    margin: 2px 0 0 0 !important;
-    font-size: 20px !important;
-    color: {INK} !important;
-    letter-spacing: -0.02em;
-}}
+.memo-sheet h2 {
+    margin: 2px 0 0 0;
+    font-size: 20px;
+}
 
-.memo-sheet p,
-div[data-testid="stMarkdownContainer"] .memo-sheet p {{
-    margin: 0 0 10px 0 !important;
-    color: {BODY} !important;
-}}
+.memo-sheet p {
+    margin: 0 0 10px 0;
+}
 
-.memo-sheet b {{ color: {INK}; }}
-
-.eyebrow {{
+.eyebrow {
     font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: {COPPER};
+    color: #C26D15;
     margin-bottom: 2px;
-}}
+}
 
-section[data-testid="stSidebar"] .sb-box,
-.sb-box {{
-    background: {SURFACE_ALT};
-    border: 1px solid {BORDER};
-    border-radius: 11px;
+.sb-box {
+    background: rgba(128, 128, 128, 0.06);
+    border: 1px solid rgba(128, 128, 128, 0.22);
+    border-radius: 10px;
     padding: 11px 13px;
     font-size: 12px;
-    color: {BODY} !important;
     line-height: 1.62;
     margin-top: 8px;
-}}
+}
 
-section[data-testid="stSidebar"] .sb-box b,
-.sb-box b {{ color: {INK} !important; }}
-
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] .sb-box a,
-.sb-box a {{
-    color: {LINK_COLOR} !important;
-    -webkit-text-fill-color: {LINK_COLOR} !important;
-    text-decoration: none;
-    font-weight: 700;
-}}
-
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] .sb-box a:hover,
-.sb-box a:hover {{
-    color: {COPPER} !important;
-    -webkit-text-fill-color: {COPPER} !important;
-    text-decoration: underline;
-}}
-
-.guide-list {{
+.guide-list {
     font-size: 11.8px;
-    color: {BODY};
     line-height: 1.5;
-}}
+}
 
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] .guide-list p,
-.guide-list p {{
+.guide-list p {
     margin: 0 0 6px 0;
-    color: {BODY} !important;
-}}
+}
 
-section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] .guide-list b,
-.guide-list b {{ color: {INK} !important; }}
-
-.guide-list code {{
-    background: {CODE_BG} !important;
-    color: {CODE_TEXT} !important;
-    padding: 1px 4px;
-    border-radius: 4px;
-    font-size: 10.8px;
-}}
-
-.app-footer {{
-    margin-top: 26px;
-    padding: 16px 20px;
-    background: {SURFACE};
-    border: 1px solid {BORDER};
-    border-radius: 12px;
+.app-footer {
+    margin-top: 24px;
+    padding: 14px 18px;
+    background: rgba(128, 128, 128, 0.05);
+    border: 1px solid rgba(128, 128, 128, 0.22);
+    border-radius: 11px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
     font-size: 12px;
-    color: {MUTED};
-}}
-
-.app-footer strong {{ color: {INK}; }}
-
-.app-footer a {{
-    color: {LINK_COLOR} !important;
-    text-decoration: none;
-    font-weight: 600;
-}}
-
-.app-footer a:hover {{
-    color: {COPPER} !important;
-    text-decoration: underline;
-}}
-
-.corner-watermark {{
-    position: fixed;
-    right: 170px;
-    bottom: 8px;
-    z-index: 9998;
-    background: {WM_BG};
-    border: 1px solid {WM_BORDER};
-    color: {WM_TEXT};
-    padding: 2.5px 11px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-family: 'IBM Plex Mono', monospace;
-    backdrop-filter: blur(6px);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
-    white-space: nowrap;
-}}
-
-.corner-watermark a {{
-    color: {WM_LINK} !important;
-    text-decoration: none;
-    font-weight: 600;
-}}
-
-.corner-watermark a:hover {{
-    text-decoration: underline;
-}}
-
-{unified_widget_css}
-
-@media (max-width: 900px) {{
-    .corner-watermark {{ display: none; }}
-}}
-
-@media print {{
-    .stApp {{ background: #FFFFFF; }}
-    .corner-watermark {{ display: none; }}
-}}
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -1227,27 +411,16 @@ def chart_header(title: str, subtitle: str = ""):
 
 def style_fig(fig, height=330, show_legend=True, left=52, right=18, top=None, bottom=46):
     if top is None:
-        top = 42 if show_legend else 14
+        top = 42 if show_legend else 16
     fig.update_layout(
         title=None,
         height=height,
         showlegend=show_legend,
-        paper_bgcolor=SURFACE,
-        plot_bgcolor=SURFACE,
-        font=dict(color=BODY, family="Plus Jakarta Sans, sans-serif", size=11.5),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
         margin=dict(l=left, r=right, t=top, b=bottom),
-        xaxis=dict(
-            gridcolor=CHART_GRID,
-            zerolinecolor=CHART_ZERO,
-            tickfont=dict(color=MUTED),
-            title_font=dict(color=BODY, size=11.5),
-        ),
-        yaxis=dict(
-            gridcolor=CHART_GRID,
-            zerolinecolor=CHART_ZERO,
-            tickfont=dict(color=MUTED),
-            title_font=dict(color=BODY, size=11.5),
-        ),
+        xaxis=dict(gridcolor="rgba(128,128,128,0.16)", zerolinecolor="rgba(128,128,128,0.35)"),
+        yaxis=dict(gridcolor="rgba(128,128,128,0.16)", zerolinecolor="rgba(128,128,128,0.35)"),
         legend=dict(
             bgcolor="rgba(0,0,0,0)",
             orientation="h",
@@ -1255,13 +428,6 @@ def style_fig(fig, height=330, show_legend=True, left=52, right=18, top=None, bo
             y=1.02,
             x=0.0,
             title_text="",
-            font=dict(size=11.5, color=BODY),
-        ),
-        hoverlabel=dict(
-            bgcolor=HOVER_BG,
-            bordercolor=HOVER_BORDER,
-            font_color=INK,
-            font_size=12,
         ),
     )
     return fig
@@ -1311,6 +477,12 @@ def fmt_inr_signed(val: float) -> str:
         return "₹0.00"
     sign = "-" if val < 0 else "+"
     return f"{sign}₹{abs(val):,.2f}"
+
+
+def fmt_count_short(val: float) -> str:
+    if val >= 1000:
+        return f"{val / 1000:.1f}k"
+    return f"{int(val):,}"
 
 
 @st.cache_data
@@ -1428,7 +600,7 @@ hyd_gur_loss = float(city_summary_df[city_summary_df["City"].isin(["Hyderabad", 
 hyd_gur_share = 100.0 * hyd_gur_loss / total_night_cm_all if total_night_cm_all < 0 else 0.0
 blr_est_profit_ctrl = float(city_summary_df.loc[city_summary_df["City"] == "Bengaluru", "Est. CM @ ₹25*"].iloc[0])
 
-# Sidebar filters + full 30s guide
+# Sidebar filters + Quick Guide
 st.sidebar.markdown("### Filters")
 period_choice = st.sidebar.radio(
     "Time Window",
@@ -1471,17 +643,17 @@ with st.sidebar.expander("Quick Guide & Brief (30s)"):
 <p><b>Problem:</b> CFO flags losses on midnight deliveries (00:00–04:00 IST); Growth argues it builds habit. Launch: 28 Sep 2026 (Wk 9) across 4 cities &amp; 16 stores.</p>
 <p><b>Audit Scope:</b> {audit['raw_rows']:,} raw rows → <b>{audit['delivered_clean_rows']:,}</b> clean delivered orders (16 wks: 3 Aug–22 Nov 2026; 42,000 A/B users).</p>
 <p><b>5 Data Traps Fixed:</b><br>
-• UTC→IST timestamps: {audit['utc_raw_rows']:,} rows<br>
-• City spellings (13→4): {audit['city_standardized_rows']:,} rows<br>
-• Normalized dups: {audit['normalized_dups_removed']:,} (vs {audit['naive_exact_dups']:,} naive)<br>
-• Refund IDs (<code>-R</code> strip): 10,005 (0 orphans)<br>
-• QA test rows removed: {audit['test_rows_removed']:,}</p>
+- UTC→IST timestamps: {audit['utc_raw_rows']:,} rows<br>
+- City spellings (13→4): {audit['city_standardized_rows']:,} rows<br>
+- Normalized dups: {audit['normalized_dups_removed']:,} (vs {audit['naive_exact_dups']:,} naive)<br>
+- Refund IDs (<code>-R</code> strip): 10,005 (0 orphans)<br>
+- QA test rows removed: {audit['test_rows_removed']:,}</p>
 <p><b>CM Formula:</b><br>
 <code>0.22 × (GMV − Disc) + Fee − Rider − ₹7 Pkg − Store Cost</code><br>
 Riders: ₹58 night (00–04h), ₹42 reset/late, ₹34 day. Store cost: ₹2,300/store-night ({audit['total_store_nights']} store-nights).</p>
 <p><b>Key Verdict:</b> <b>Selective Restructure.</b> Night P&amp;L is {fmt_inr_short(total_night_cm_all)} ({fmt_inr_signed(night_cm_per_ord_all)}/ord); Hyd + Gur drive {hyd_gur_share:.1f}% of loss. End ₹0 fee ({fmt_inr_short(waived_fee_all)} waived).</p>
 <p><b>6 Sections:</b><br>
-1. <b>Overview</b> — KPIs, waterfall, city P&amp;L, heatmap<br>
+1. <b>Overview</b> — KPIs &amp; simple city/hourly charts<br>
 2. <b>Simulator</b> — Sliders &amp; 3D break-even stores<br>
 3. <b>Experiment</b> — Forest plot, SRM, A/B ROI<br>
 4. <b>Data &amp; SQL</b> — Sankey, Q01–Q12, AI log<br>
@@ -1500,7 +672,7 @@ st.sidebar.markdown(
     f"• Launch: <b>28 Sep 2026 (IST)</b><br>"
     f"• Grid: <b>{audit['night_count']} × {audit['night_enabled_stores']} = {audit['total_store_nights']}</b><br>"
     f"• Zero-order nights: <b>{audit['zero_order_store_nights']}</b><br>"
-    f'<hr style="border:none;border-top:1px solid {BORDER};margin:8px 0;">'
+    f'<hr style="border:none;border-top:1px solid rgba(128,128,128,0.22);margin:8px 0;">'
     f"<b>Aditya Kumar</b> · B.Tech CSIT (2026)<br>"
     f'<a href="mailto:adityak12322@gmail.com">adityak12322@gmail.com</a><br>'
     f'<a href="https://www.linkedin.com/in/aditya-kumar-a027b9256" target="_blank">LinkedIn</a> · '
@@ -1509,32 +681,19 @@ st.sidebar.markdown(
     unsafe_allow_html=True,
 )
 
-# Top-right corner theme switcher button
-top_l, top_r = st.columns([5.8, 1.35])
-with top_l:
-    st.markdown('<div class="topbar-meta">Zippto Night Owl · Round 2 Analytics · 24 Dec 2026</div>', unsafe_allow_html=True)
-with top_r:
-    st.button(
-        "☀ Light theme" if is_dark else "☾ Dark theme",
-        key="theme_toggle_btn",
-        use_container_width=True,
-        on_click=toggle_theme,
-    )
-
-# Executive Hero Banner
+# Clean transparent header (no dark/black card box, concise 1-line description)
 st.markdown(
     f"""
-<div class="hero-card">
-<div class="hero-pills">
+<div class="page-header">
+<div class="header-pills">
 <span class="pill-live"><span class="live-dot"></span>Analysis Complete</span>
-<span class="pill-meta">India AI Open · Round 2 · Build</span>
+<span class="pill-meta">India AI Open · Round 2 · 24 Dec 2026</span>
 <span class="pill-scope">{audit['delivered_clean_rows']:,} Clean Orders · 42,000 User A/B Test</span>
-<a class="pill-author" href="https://www.linkedin.com/in/aditya-kumar-a027b9256" target="_blank">Built by Aditya Kumar · LinkedIn ↗</a>
 </div>
-<div class="hero-main">
+<div class="header-main">
 <div>
-<h1 class="hero-title">Zippto Night Owl — Midnight Delivery Audit</h1>
-<p class="hero-desc">Are 00:00–04:00 IST grocery deliveries burning cash or building habit? Data quality audit, city unit economics, causal A/B test, turnaround simulator, and CFO recommendation across Bengaluru, Mumbai, Gurugram, and Hyderabad.</p>
+<h1 class="page-title">Zippto Night Owl — Midnight Delivery Audit</h1>
+<p class="page-desc">Midnight (00:00–04:00 IST) delivery profitability &amp; A/B test audit across 4 cities.</p>
 </div>
 <div class="verdict-chip">Decision: Selective Restructure</div>
 </div>
@@ -1600,16 +759,16 @@ if active_tab == "Overview":
 
         render_kpi_grid(
             [
-                ("Delivered Orders", f"{total_ord:,}", f"Night: {night_ord:,} ({night_share:.2f}%)", "t-navy"),
-                ("Net GMV", fmt_inr_short(net_gmv), f"AOV ₹{aov:,.0f} · Gross {fmt_inr_short(gross_gmv)}", "t-copper"),
-                ("On-Time Rate", f"{on_time_pct:.2f}%", f"Avg {avg_del:.1f}m vs {avg_prom:.1f}m SLA", "t-cobalt"),
+                ("Delivered Orders", f"{total_ord:,}", f"Night: {night_ord:,} ({night_share:.2f}%)", "t-teal"),
+                ("Net GMV", fmt_inr_short(net_gmv), f"AOV ₹{aov:,.0f} · Gross {fmt_inr_short(gross_gmv)}", "t-amber"),
+                ("On-Time Rate", f"{on_time_pct:.2f}%", f"Avg {avg_del:.1f}m vs {avg_prom:.1f}m SLA", "t-blue"),
                 (
                     "CM / Order (incl. store)" if include_store_cost else "CM / Order (pre-store)",
                     fmt_inr_signed(cm_per_ord),
                     f"Total P&L: {fmt_inr_short(cm_after)}",
-                    "t-emerald" if cm_per_ord >= 0 else "t-burgundy",
+                    "t-green" if cm_per_ord >= 0 else "t-rose",
                 ),
-                ("Refund Rate (GMV)", f"{ref_rate:.2f}%", f"{fmt_inr_short(ref_amt)} refunded", "t-burgundy"),
+                ("Refund Rate (GMV)", f"{ref_rate:.2f}%", f"{fmt_inr_short(ref_amt)} refunded", "t-rose"),
             ],
             cols=5,
         )
@@ -1643,46 +802,53 @@ if active_tab == "Overview":
                     sc_ord = -(float(sn_filtered["night_store_cost"].sum()) / n_w) if exp_choice == "All" else 0.0
                     final_val = gm_full + disc_drag + fee_rev + rider_c + pkg_c + sc_ord
 
-                    wf_title = (
-                        "Night Order Margin Waterfall (Since Launch)"
+                    bd_title = (
+                        "Per-Order Revenue & Cost Breakdown (₹)"
                         if exp_choice == "All"
-                        else f"Night Order Margin Waterfall — {exp_choice} (Pre-Store)"
+                        else f"Per-Order Breakdown — {exp_choice} (Pre-Store)"
                     )
-                    wf_sub = (
-                        "Per-order bridge from 22% gross margin to contribution margin (₹)."
+                    bd_sub = (
+                        "Green bars add money per night order; red bars are costs subtracted."
                         if exp_choice == "All"
                         else "Fixed store cost is excluded for a single arm because stores serve both groups."
                     )
-                    chart_header(wf_title, wf_sub)
+                    chart_header(bd_title, bd_sub)
 
-                    running = np.cumsum([gm_full, disc_drag, fee_rev, rider_c, pkg_c, sc_ord])
-                    y_hi = max(float(running.max()), gm_full, final_val) * 1.24 + 10
-                    y_lo = min(0.0, float(running.min()), final_val) - 24
-                    fig_wf = go.Figure(
-                        go.Waterfall(
-                            orientation="v",
-                            measure=["relative", "relative", "relative", "relative", "relative", "relative", "total"],
-                            x=[
-                                "Gross<br>Margin",
-                                "Discount<br>Drag",
-                                "Delivery<br>Fee",
-                                "Rider<br>Cost",
-                                "Pack-<br>aging",
-                                "Store<br>Cost" if exp_choice == "All" else "Store<br>(excl.)",
-                                "CM /<br>Order",
-                            ],
-                            y=[gm_full, disc_drag, fee_rev, rider_c, pkg_c, sc_ord, final_val],
-                            text=[f"₹{v:+.1f}" for v in [gm_full, disc_drag, fee_rev, rider_c, pkg_c, sc_ord, final_val]],
+                    # Simple horizontal bar chart (ordered so Final Profit / Loss sits at the bottom)
+                    bd_items = [
+                        ("Final Profit / Loss", final_val, GREEN if final_val >= 0 else ROSE),
+                        ("Store Cost (fixed)" if exp_choice == "All" else "Store Cost (excl.)", sc_ord, ROSE if sc_ord < 0 else SLATE),
+                        ("Rider Cost", rider_c, ROSE),
+                        ("Packaging Cost", pkg_c, ROSE),
+                        ("Discount Given", disc_drag, ROSE),
+                        ("Delivery Fee Earned", fee_rev, GREEN),
+                        ("Gross Margin (22%)", gm_full, GREEN),
+                    ]
+                    bd_labels = [x[0] for x in bd_items]
+                    bd_vals = [x[1] for x in bd_items]
+                    bd_cols = [x[2] for x in bd_items]
+
+                    fig_bd = go.Figure(
+                        go.Bar(
+                            x=bd_vals,
+                            y=bd_labels,
+                            orientation="h",
+                            marker=dict(color=bd_cols),
+                            text=[f"₹{v:+.1f}" for v in bd_vals],
                             textposition="outside",
-                            textfont=dict(size=10.5, color=INK),
-                            increasing=dict(marker=dict(color=EMERALD)),
-                            decreasing=dict(marker=dict(color=BURGUNDY)),
-                            totals=dict(marker=dict(color=WF_TOTAL_POS if final_val >= 0 else WF_TOTAL_NEG)),
-                            connector=dict(line=dict(color=MUTED, width=1.1)),
+                            cliponaxis=False,
+                            hovertemplate="<b>%{y}</b>: ₹%{x:+.2f} per order<extra></extra>",
                         )
                     )
-                    fig_wf.update_yaxes(title_text="₹ per Night Order", range=[y_lo, y_hi])
-                    st.plotly_chart(style_fig(fig_wf, height=348, show_legend=False, left=54, right=14, top=14, bottom=58), use_container_width=True)
+                    fig_bd.add_vline(x=0, line_color="rgba(128,128,128,0.5)", line_width=1.2)
+                    x_lo = min(-25.0, min(bd_vals) * 1.38)
+                    x_hi = max(25.0, max(bd_vals) * 1.32)
+                    fig_bd.update_xaxes(title_text="₹ per Night Order", range=[x_lo, x_hi])
+                    st.plotly_chart(
+                        style_fig(fig_bd, height=340, show_legend=False, left=138, right=28, top=14, bottom=44),
+                        use_container_width=True,
+                        theme="streamlit",
+                    )
 
         with r1b:
             with st.container(border=True):
@@ -1700,27 +866,32 @@ if active_tab == "Overview":
                 else:
                     c_night["cm_per_order"] = (c_night["cm_bef"] - c_night["store_cost"]) / c_night["night_orders"]
                     c_night["tot_cm"] = c_night["cm_bef"] - c_night["store_cost"]
-                    c_night = c_night.sort_values("cm_per_order")
-                    bar_cols = [BURGUNDY if v < -20 else (COPPER if v < 0 else EMERALD) for v in c_night["cm_per_order"]]
+                    c_night = c_night.sort_values("cm_per_order", ascending=False)
+                    bar_cols = [ROSE if v < -20 else (AMBER if v < 0 else GREEN) for v in c_night["cm_per_order"]]
 
-                    chart_header("Night Contribution Margin by City", "Per-order P&L after ₹2,300/store-night fixed cost.")
+                    chart_header("Night Profit / Loss per Order by City (₹)", "After ₹2,300/store-night fixed cost. Total 8-week P&L shown below each value.")
                     fig_city = go.Figure(
                         go.Bar(
-                            x=c_night["cm_per_order"],
-                            y=c_night["city"],
-                            orientation="h",
+                            x=c_night["city"],
+                            y=c_night["cm_per_order"],
                             marker=dict(color=bar_cols),
-                            text=[f"{fmt_inr_signed(v)} ({fmt_inr_short(t)})" for v, t in zip(c_night["cm_per_order"], c_night["tot_cm"])],
+                            text=[f"{fmt_inr_signed(v)}<br>({fmt_inr_short(t)})" for v, t in zip(c_night["cm_per_order"], c_night["tot_cm"])],
                             textposition="outside",
-                            textfont=dict(size=10.5, color=BODY),
                             cliponaxis=False,
+                            customdata=np.stack([c_night["night_orders"], c_night["tot_cm"]], axis=-1),
+                            hovertemplate="<b>%{x}</b><br>CM/order: ₹%{y:+.2f}<br>Night orders: %{customdata[0]:,.0f}<br>Total P&L: ₹%{customdata[1]:+,.0f}<extra></extra>",
                         )
                     )
-                    fig_city.add_vline(x=0, line_color=MUTED, line_dash="dash", line_width=1.2)
-                    x_min = min(-92.0, float(c_night["cm_per_order"].min()) * 1.72)
-                    x_max = max(20.0, float(c_night["cm_per_order"].max()) * 1.45 + 14)
-                    fig_city.update_xaxes(title_text="CM per Night Order (₹)", range=[x_min, x_max])
-                    st.plotly_chart(style_fig(fig_city, height=348, show_legend=False, left=86, right=18, top=14, bottom=58), use_container_width=True)
+                    fig_city.add_hline(y=0, line_color="rgba(128,128,128,0.55)", line_dash="dash", line_width=1.2)
+                    y_min = min(-20.0, float(c_night["cm_per_order"].min()) * 1.42)
+                    y_max = max(12.0, float(c_night["cm_per_order"].max()) * 1.38)
+                    fig_city.update_yaxes(title_text="₹ per Night Order", range=[y_min, y_max])
+                    fig_city.update_xaxes(title_text="")
+                    st.plotly_chart(
+                        style_fig(fig_city, height=340, show_legend=False, left=54, right=18, top=18, bottom=44),
+                        use_container_width=True,
+                        theme="streamlit",
+                    )
 
         r2a, r2b = st.columns([1.08, 1])
         with r2a:
@@ -1729,51 +900,82 @@ if active_tab == "Overview":
                 hr_df = hr_src.groupby("hour_ist", as_index=False).agg(orders=("order_id", "count"))
                 full_h = pd.DataFrame({"hour_ist": range(24)}).merge(hr_df, on="hour_ist", how="left")
                 full_h["orders"] = full_h["orders"].fillna(0)
+                full_h["Window"] = np.where(
+                    full_h["hour_ist"] < 4,
+                    "Night (00–04 IST)",
+                    "Day / Late (06–24 IST)",
+                )
                 full_h["rider_cost"] = full_h["hour_ist"].map(RIDER_SCHEDULE)
 
-                chart_header("24-Hour Demand vs Rider Cost (IST)", "Night riders cost ₹58 vs ₹34 daytime; 04:00–06:00 has 0 orders.")
-                fig_hr = go.Figure()
-                fig_hr.add_vrect(x0=-0.5, x1=3.5, fillcolor=HR_BAND_COLOR, line_width=0)
-                fig_hr.add_trace(go.Bar(x=full_h["hour_ist"], y=full_h["orders"], name="Orders", marker_color=HR_BAR_COLOR, yaxis="y"))
-                fig_hr.add_trace(go.Scatter(x=full_h["hour_ist"], y=full_h["rider_cost"], name="Rider cost (₹)", mode="lines+markers", line=dict(color=COPPER, width=2.4), marker=dict(size=5.5), yaxis="y2"))
-                fig_hr.update_layout(
-                    xaxis=dict(title="Hour (IST)", dtick=2, range=[-0.7, 23.7]),
-                    yaxis=dict(title="Orders"),
-                    yaxis2=dict(
-                        title="Rider ₹/ord",
-                        overlaying="y",
-                        side="right",
-                        showgrid=False,
-                        range=[20, 68],
-                        tickfont=dict(color=MUTED),
-                        title_font=dict(color=BODY, size=11.5),
-                    ),
+                chart_header(
+                    "Orders by Hour of Day (IST)",
+                    "Rider cost: ₹58 (00–04h) · ₹42 (04–06h & 22–24h) · ₹34 (06–22h). 04–06h has 0 orders.",
                 )
-                st.plotly_chart(style_fig(fig_hr, height=318, show_legend=True, left=52, right=52, top=42, bottom=44), use_container_width=True)
+                fig_hr = px.bar(
+                    full_h,
+                    x="hour_ist",
+                    y="orders",
+                    color="Window",
+                    color_discrete_map={"Night (00–04 IST)": AMBER, "Day / Late (06–24 IST)": BLUE},
+                    custom_data=["rider_cost"],
+                )
+                fig_hr.update_traces(
+                    hovertemplate="Hour: %{x:02d}:00 IST<br>Orders: %{y:,}<br>Rider cost: ₹%{customdata[0]:.0f}/ord<extra></extra>"
+                )
+                fig_hr.update_xaxes(title_text="Hour of Day (IST)", dtick=2, range=[-0.7, 23.7])
+                fig_hr.update_yaxes(title_text="Orders")
+                st.plotly_chart(
+                    style_fig(fig_hr, height=320, show_legend=True, left=52, right=16, top=42, bottom=44),
+                    use_container_width=True,
+                    theme="streamlit",
+                )
 
         with r2b:
             with st.container(border=True):
-                hm_src = hr_src.groupby(["city", "hour_ist"], as_index=False).agg(orders=("order_id", "count"))
-                hm_piv = hm_src.pivot(index="city", columns="hour_ist", values="orders").reindex(columns=range(24), fill_value=0).fillna(0)
-                chart_header("Orders Heatmap — City × Hour (IST)", "Dotted line marks the 04:00 IST night cutoff.")
-                fig_hm = go.Figure(
-                    go.Heatmap(
-                        z=hm_piv.to_numpy(),
-                        x=[f"{h:02d}" for h in range(24)],
-                        y=hm_piv.index.tolist(),
-                        colorscale=HEAT_SCALE,
-                        hovertemplate="City: %{y}<br>Hour: %{x}:00 IST<br>Orders: %{z:,}<extra></extra>",
-                        colorbar=dict(tickfont=dict(color=MUTED), thickness=12),
-                    )
+                cd_src = (
+                    orders[orders["since_launch"] & orders["city"].isin(sel_cities)]
+                    .groupby(["city", "is_night"], as_index=False)
+                    .agg(orders=("order_id", "count"))
                 )
-                fig_hm.add_vline(x=3.5, line_color=INK, line_dash="dot", line_width=1.4)
-                fig_hm.update_xaxes(title_text="Hour (IST)", dtick=2)
-                st.plotly_chart(style_fig(fig_hm, height=318, show_legend=False, left=86, right=16, top=14, bottom=44), use_container_width=True)
+                cd_src["Window"] = cd_src["is_night"].map({True: "Night (00–04 IST)", False: "Day (04–24 IST)"})
+                city_totals = cd_src.groupby("city")["orders"].transform("sum")
+                cd_src["share_pct"] = np.where(city_totals > 0, 100.0 * cd_src["orders"] / city_totals, 0.0)
+                cd_src["label"] = cd_src["orders"].apply(fmt_count_short)
+                city_order = cd_src.groupby("city")["orders"].sum().sort_values(ascending=False).index.tolist()
+
+                chart_header(
+                    "Day vs Night Orders by City",
+                    "Since launch (Wk 9–16). Simple order split across selected cities.",
+                )
+                fig_dn = px.bar(
+                    cd_src,
+                    x="city",
+                    y="orders",
+                    color="Window",
+                    barmode="group",
+                    category_orders={"Window": ["Day (04–24 IST)", "Night (00–04 IST)"]},
+                    color_discrete_map={"Day (04–24 IST)": BLUE, "Night (00–04 IST)": AMBER},
+                    custom_data=["share_pct"],
+                    text="label",
+                )
+                fig_dn.update_traces(
+                    textposition="outside",
+                    cliponaxis=False,
+                    hovertemplate="<b>%{x}</b><br>Orders: %{y:,} (%{customdata[0]:.1f}% of city)<extra></extra>",
+                )
+                y_dn_max = float(cd_src["orders"].max()) * 1.24 if len(cd_src) > 0 else 100
+                fig_dn.update_xaxes(title_text="", categoryorder="array", categoryarray=city_order)
+                fig_dn.update_yaxes(title_text="Delivered Orders", range=[0, y_dn_max])
+                st.plotly_chart(
+                    style_fig(fig_dn, height=320, show_legend=True, left=52, right=16, top=42, bottom=44),
+                    use_container_width=True,
+                    theme="streamlit",
+                )
 
         render_notes([
-            ("1. The SLA Illusion", f"Night on-time ({night_ontime_all:.2f}%) beats day ({day_ontime_all:.2f}%) only because night promises 15 min vs 10 min day. Night deliveries average {night_del_avg:.2f}m vs {day_del_avg:.2f}m ({night_del_avg - day_del_avg:.2f}m slower).", "nc-copper"),
-            ("2. Subsidy Fails Unit Math", f"Waiving ₹25 cost {fmt_inr_short(waived_fee_all)} for ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f}/order vs ₹{float(treat_night_all['cm_before_store'].mean()):.2f} pre-store margin).", "nc-burgundy"),
-            ("3. Density Drives P&L", "Pre-store margin is similar across cities (~₹48–50). Hyd & Gur bleed because ₹2,300/night spreads over ~23 orders vs ~45 in Bengaluru.", "nc-navy"),
+            ("1. The SLA Illusion", f"Night on-time ({night_ontime_all:.2f}%) beats day ({day_ontime_all:.2f}%) only because night promises 15 min vs 10 min day. Night deliveries average {night_del_avg:.2f}m vs {day_del_avg:.2f}m ({night_del_avg - day_del_avg:.2f}m slower).", "nc-amber"),
+            ("2. Subsidy Fails Unit Math", f"Waiving ₹25 cost {fmt_inr_short(waived_fee_all)} for ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f}/order vs ₹{float(treat_night_all['cm_before_store'].mean()):.2f} pre-store margin).", "nc-rose"),
+            ("3. Density Drives P&L", "Pre-store margin is similar across cities (~₹48–50). Hyd & Gur bleed because ₹2,300/night spreads over ~23 orders vs ~45 in Bengaluru.", "nc-blue"),
         ])
 
         with st.container(border=True):
@@ -1783,26 +985,30 @@ if active_tab == "Overview":
             if len(wk_night_only) >= 2:
                 wf, wl = wk_night_only.iloc[0], wk_night_only.iloc[-1]
                 wk_sub = f"Selected cities night orders: {int(wf['orders']):,} (Wk {int(wf['week_num'])}) → {int(wl['orders']):,} (Wk {int(wl['week_num'])})."
-            chart_header("16-Week Order Volume (Day vs Night)", wk_sub)
+            chart_header("16-Week Order Volume Trend (Day vs Night)", wk_sub)
             wk_c["Segment"] = wk_c["is_night"].map({True: "Night (00–04 IST)", False: "Day (04–24 IST)"})
-            fig_wk = px.area(
+            fig_wk = px.line(
                 wk_c,
                 x="week_num",
                 y="orders",
                 color="Segment",
-                color_discrete_map={"Night (00–04 IST)": COPPER, "Day (04–24 IST)": NAVY_SOFT},
+                markers=True,
+                color_discrete_map={"Night (00–04 IST)": AMBER, "Day (04–24 IST)": BLUE},
             )
             fig_wk.add_vline(
                 x=8.5,
                 line_dash="dash",
-                line_color=MUTED,
+                line_color="rgba(128,128,128,0.65)",
                 annotation_text="Launch (Wk 9)",
                 annotation_position="top left",
-                annotation_font=dict(color=BODY, size=11),
             )
             fig_wk.update_xaxes(title_text="Week Number", dtick=1)
             fig_wk.update_yaxes(title_text="Delivered Orders")
-            st.plotly_chart(style_fig(fig_wk, height=295, show_legend=True, left=54, right=16, top=42, bottom=42), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_wk, height=295, show_legend=True, left=54, right=16, top=42, bottom=42),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
 # ------------------------------------------------------------------
 # SECTION 2: SIMULATOR & 3D STORES
@@ -1899,10 +1105,10 @@ elif active_tab == "Simulator":
 
     render_kpi_grid(
         [
-            ("Actual Night P&L", fmt_inr_short(actual_cm_inr), "8 wks · 16 stores · 50% ₹0 fee", "t-burgundy"),
-            ("Simulated P&L", fmt_inr_short(sim_tot_cm_inr), f"{sim_tot_ord:,} est. orders", "t-emerald" if sim_tot_cm_inr >= 0 else "t-copper"),
-            ("Estimated Swing", fmt_inr_short(sim_tot_cm_inr - actual_cm_inr), "vs actual baseline", "t-navy"),
-            ("Simulated CM / Ord", fmt_inr_signed(sim_cm_per_ord), "Break-even target ≥ ₹0.00", "t-cobalt"),
+            ("Actual Night P&L", fmt_inr_short(actual_cm_inr), "8 wks · 16 stores · 50% ₹0 fee", "t-rose"),
+            ("Simulated P&L", fmt_inr_short(sim_tot_cm_inr), f"{sim_tot_ord:,} est. orders", "t-green" if sim_tot_cm_inr >= 0 else "t-amber"),
+            ("Estimated Swing", fmt_inr_short(sim_tot_cm_inr - actual_cm_inr), "vs actual baseline", "t-teal"),
+            ("Simulated CM / Ord", fmt_inr_signed(sim_cm_per_ord), "Break-even target ≥ ₹0.00", "t-blue"),
         ],
         cols=4,
     )
@@ -1919,21 +1125,25 @@ elif active_tab == "Simulator":
                 go.Indicator(
                     mode="gauge+number+delta",
                     value=sim_tot_cm_inr / 1e5,
-                    delta={"reference": actual_cm_inr / 1e5, "suffix": " L", "font": {"color": BODY, "size": 14}},
-                    number={"prefix": "₹", "suffix": " L", "font": {"color": INK, "size": 24}},
+                    delta={"reference": actual_cm_inr / 1e5, "suffix": " L"},
+                    number={"prefix": "₹", "suffix": " L", "font": {"size": 24}},
                     gauge={
-                        "axis": {"range": [-10, 12], "tickcolor": MUTED},
-                        "bar": {"color": EMERALD if sim_tot_cm_inr >= 0 else BURGUNDY},
-                        "bgcolor": GAUGE_BG,
+                        "axis": {"range": [-10, 12]},
+                        "bar": {"color": GREEN if sim_tot_cm_inr >= 0 else ROSE},
+                        "bgcolor": "rgba(128,128,128,0.08)",
                         "steps": [
-                            {"range": [-10, 0], "color": GAUGE_LOSS_STEP},
-                            {"range": [0, 12], "color": GAUGE_GAIN_STEP},
+                            {"range": [-10, 0], "color": "rgba(209,59,82,0.22)"},
+                            {"range": [0, 12], "color": "rgba(25,138,72,0.22)"},
                         ],
-                        "threshold": {"line": {"color": INK, "width": 2.5}, "value": 0},
+                        "threshold": {"line": {"color": BLUE, "width": 2.5}, "value": 0},
                     },
                 )
             )
-            st.plotly_chart(style_fig(fig_g, height=228, show_legend=False, left=18, right=18, top=14, bottom=10), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_g, height=228, show_legend=False, left=18, right=18, top=14, bottom=10),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
     sp_f = store_perf[store_perf["city"].isin(sel_cities)].copy()
     g3a, g3b = st.columns([1.32, 1])
@@ -1955,9 +1165,9 @@ elif active_tab == "Simulator":
                             customdata=np.stack([sub_loss["store_id"], sub_loss["night_orders"], sub_loss["total_night_cm"]], axis=-1),
                             marker=dict(
                                 size=np.clip(sub_loss["night_orders"] / 170, 7, 14),
-                                color=CITY_COLORS.get(c_name, NAVY),
+                                color=CITY_COLORS.get(c_name, BLUE),
                                 opacity=0.92,
-                                line=dict(color=INK if is_dark else "#FFFFFF", width=0.8),
+                                line=dict(color="rgba(128,128,128,0.5)", width=0.8),
                             ),
                             hovertemplate="<b>%{customdata[0]}</b> (" + c_name + ")<br>Ord/night: %{x:.1f}<br>Avg GMV: ₹%{y:.0f}<br>Orders: %{customdata[1]:,.0f}<br>CM/ord: ₹%{z:+.2f}<br>Total: ₹%{customdata[2]:+,.0f}<extra></extra>",
                         )
@@ -1972,10 +1182,10 @@ elif active_tab == "Simulator":
                             mode="markers+text",
                             text=sub_win["store_id"],
                             textposition="top center",
-                            textfont=dict(size=10, color=EMERALD),
+                            textfont=dict(size=10, color=GREEN),
                             name=f"{c_name} (Profitable)",
                             customdata=np.stack([sub_win["store_id"], sub_win["night_orders"], sub_win["total_night_cm"]], axis=-1),
-                            marker=dict(size=10, symbol="diamond", color=EMERALD, line=dict(color=INK, width=1)),
+                            marker=dict(size=10, symbol="diamond", color=GREEN, line=dict(color="#17202E", width=1)),
                             hovertemplate="<b>%{customdata[0]}</b> (" + c_name + ")<br>Ord/night: %{x:.1f}<br>Avg GMV: ₹%{y:.0f}<br>CM/ord: ₹%{z:+.2f}<extra></extra>",
                         )
                     )
@@ -1987,7 +1197,7 @@ elif active_tab == "Simulator":
                         x=[[x0, x1], [x0, x1]],
                         y=[[y0, y0], [y1, y1]],
                         z=[[0, 0], [0, 0]],
-                        colorscale=[[0, EMERALD], [1, EMERALD]],
+                        colorscale=[[0, GREEN], [1, GREEN]],
                         opacity=0.16,
                         showscale=False,
                         name="Break-even (₹0)",
@@ -1996,28 +1206,32 @@ elif active_tab == "Simulator":
                 )
             fig3d.update_layout(
                 height=462,
-                paper_bgcolor=SURFACE,
+                paper_bgcolor="rgba(0,0,0,0)",
                 margin=dict(l=0, r=0, t=8, b=0),
                 scene=dict(
-  xaxis=dict(title=dict(text="Orders / night", font=dict(color=BODY)), backgroundcolor=SCENE_BG, gridcolor=SCENE_GRID, tickfont=dict(color=MUTED)),
-                    yaxis=dict(title=dict(text="Avg GMV (₹)", font=dict(color=BODY)), backgroundcolor=SCENE_BG, gridcolor=SCENE_GRID, tickfont=dict(color=MUTED)),
-                    zaxis=dict(title=dict(text="CM / ord (₹)", font=dict(color=BODY)), backgroundcolor=SCENE_BG, gridcolor=SCENE_GRID, tickfont=dict(color=MUTED)),
+                    xaxis=dict(title=dict(text="Orders / night"), backgroundcolor="rgba(128,128,128,0.04)", gridcolor="rgba(128,128,128,0.22)"),
+                    yaxis=dict(title=dict(text="Avg GMV (₹)"), backgroundcolor="rgba(128,128,128,0.04)", gridcolor="rgba(128,128,128,0.22)"),
+                    zaxis=dict(title=dict(text="CM / ord (₹)"), backgroundcolor="rgba(128,128,128,0.04)", gridcolor="rgba(128,128,128,0.22)"),
                     camera=dict(eye=dict(x=1.55, y=-1.55, z=0.82)),
                 ),
-                legend=dict(orientation="h", yanchor="bottom", y=0.98, x=0.0, font=dict(color=BODY, size=11), bgcolor=LEGEND_SCENE_BG),
+                legend=dict(orientation="h", yanchor="bottom", y=0.98, x=0.0, bgcolor="rgba(0,0,0,0)"),
             )
-            st.plotly_chart(fig3d, use_container_width=True)
+            st.plotly_chart(fig3d, use_container_width=True, theme="streamlit")
 
     with g3b:
         with st.container(border=True):
             hb = orders[orders["since_launch"] & orders["city"].isin(sel_cities)].groupby("hour_band", as_index=False).agg(avg_rider=("rider_cost", "mean"), cm_bef=("cm_before_store", "mean"))
             chart_header("Margin vs Rider Cost by Hour Band", "Pre-store contribution margin (Wk 9–16).")
             fig_hb = go.Figure()
-            fig_hb.add_trace(go.Bar(name="Pre-store CM", x=hb["hour_band"], y=hb["cm_bef"], marker_color=NAVY, text=[f"₹{v:.1f}" for v in hb["cm_bef"]], textposition="outside", textfont=dict(color=BODY)))
-            fig_hb.add_trace(go.Bar(name="Rider cost", x=hb["hour_band"], y=hb["avg_rider"], marker_color=COPPER, text=[f"₹{v:.0f}" for v in hb["avg_rider"]], textposition="outside", textfont=dict(color=BODY)))
+            fig_hb.add_trace(go.Bar(name="Pre-store CM", x=hb["hour_band"], y=hb["cm_bef"], marker_color=BLUE, text=[f"₹{v:.1f}" for v in hb["cm_bef"]], textposition="outside"))
+            fig_hb.add_trace(go.Bar(name="Rider cost", x=hb["hour_band"], y=hb["avg_rider"], marker_color=AMBER, text=[f"₹{v:.0f}" for v in hb["avg_rider"]], textposition="outside"))
             y_cap = max(float(hb["cm_bef"].max()), float(hb["avg_rider"].max())) * 1.32 if len(hb) > 0 else 120
             fig_hb.update_layout(barmode="group", yaxis=dict(range=[0, y_cap], title="₹ / order"))
-            st.plotly_chart(style_fig(fig_hb, height=206, show_legend=True, left=46, right=12, top=38, bottom=32), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_hb, height=206, show_legend=True, left=46, right=12, top=38, bottom=32),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
         with st.container(border=True):
             pr = orders[orders["since_launch"] & orders["is_night"] & orders["city"].isin(sel_cities)].groupby("promo_code_clean", as_index=False).agg(orders=("order_id", "count"), cm_bef=("cm_before_store", "mean")).sort_values("cm_bef")
@@ -2029,7 +1243,7 @@ elif active_tab == "Simulator":
                 go.Bar(
                     x=pr["promo_code_clean"],
                     y=pr["cm_bef"],
-                    marker_color=[COPPER if x == "NIGHT15" else EMERALD for x in pr["promo_code_clean"]],
+                    marker_color=[AMBER if x == "NIGHT15" else GREEN for x in pr["promo_code_clean"]],
                     text=[f"₹{v:.2f} ({o:,})" for v, o in zip(pr["cm_bef"], pr["orders"])],
                     textposition="inside",
                     textfont=dict(size=11, color="#FFFFFF"),
@@ -2037,7 +1251,11 @@ elif active_tab == "Simulator":
             )
             y_pr = float(pr["cm_bef"].max()) * 1.25 if len(pr) > 0 else 80
             fig_pr.update_yaxes(title_text="Pre-store CM (₹)", range=[0, y_pr])
-            st.plotly_chart(style_fig(fig_pr, height=196, show_legend=False, left=46, right=12, top=12, bottom=30), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_pr, height=196, show_legend=False, left=46, right=12, top=12, bottom=30),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
     with st.expander("View Full 16-Store Night P&L Table & Sensitivity Checks"):
         st.dataframe(sp_f.sort_values("cm_per_order", ascending=False).round(2), use_container_width=True, hide_index=True)
@@ -2054,10 +1272,10 @@ elif active_tab == "Simulator":
 elif active_tab == "Experiment":
     render_kpi_grid(
         [
-            ("Order Lift", f"+{overall_lift_pct:.2f}%", f"{treat_rate_all:.4f} vs {ctrl_rate_all:.4f} ord/user", "t-navy"),
-            ("95% Bootstrap CI", "[10.22%, 19.80%]", f"Welch p = {overall_welch_p:.2e} · MW p = 0.016", "t-emerald"),
-            ("Randomization Check", "SRM p = 0.339", "A/A pre-launch p = 0.826", "t-cobalt"),
-            ("Pre-Store CM / User", "-₹12.48", "₹27.82 vs ₹40.30 (p = 5.5e-48)", "t-burgundy"),
+            ("Order Lift", f"+{overall_lift_pct:.2f}%", f"{treat_rate_all:.4f} vs {ctrl_rate_all:.4f} ord/user", "t-teal"),
+            ("95% Bootstrap CI", "[10.22%, 19.80%]", f"Welch p = {overall_welch_p:.2e} · MW p = 0.016", "t-green"),
+            ("Randomization Check", "SRM p = 0.339", "A/A pre-launch p = 0.826", "t-blue"),
+            ("Pre-Store CM / User", "-₹12.48", "₹27.82 vs ₹40.30 (p = 5.5e-48)", "t-rose"),
         ],
         cols=4,
     )
@@ -2096,19 +1314,22 @@ elif active_tab == "Experiment":
                     x=f_df_ab["Lift"],
                     y=f_df_ab["Segment"],
                     mode="markers",
-                    error_x=dict(type="data", symmetric=True, array=f_df_ab["Err"], color=MUTED, thickness=2, width=6),
+                    error_x=dict(type="data", symmetric=True, array=f_df_ab["Err"], color="rgba(128,128,128,0.75)", thickness=2, width=6),
                     marker=dict(
                         size=11.5,
-                        color=[COPPER if s.startswith("Overall") else (BURGUNDY if p > 0.05 else NAVY) for s, p in zip(f_df_ab["Segment"], f_df_ab["p_val"])],
-                        line=dict(color=SURFACE, width=1.1),
+                        color=[AMBER if s.startswith("Overall") else (ROSE if p > 0.05 else BLUE) for s, p in zip(f_df_ab["Segment"], f_df_ab["p_val"])],
                     ),
                     text=[f"+{l:.2f}% (p={p:.4f})" for l, p in zip(f_df_ab["Lift"], f_df_ab["p_val"])],
                     hovertemplate="<b>%{y}</b><br>%{text}<extra></extra>",
                 )
             )
-            fig_fp.add_vline(x=0, line_dash="dash", line_color=BURGUNDY, annotation_text="0%", annotation_position="top right", annotation_font=dict(color=BURGUNDY))
+            fig_fp.add_vline(x=0, line_dash="dash", line_color=ROSE, annotation_text="0%", annotation_position="top right", annotation_font=dict(color=ROSE))
             fig_fp.update_xaxes(title_text="% lift in night orders / user (Wald 95% CI)", range=[-4, 38])
-            st.plotly_chart(style_fig(fig_fp, height=325, show_legend=False, left=122, right=20, top=18, bottom=46), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_fp, height=325, show_legend=False, left=122, right=20, top=18, bottom=46),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
     with ab2:
         with st.container(border=True):
@@ -2125,12 +1346,16 @@ elif active_tab == "Experiment":
                 color="Arm",
                 barmode="group",
                 text_auto=".2f",
-                color_discrete_map={"Control (₹25)": CONTROL_BAR_COLOR, "Free delivery (₹0)": NAVY},
+                color_discrete_map={"Control (₹25)": SLATE, "Free delivery (₹0)": BLUE},
             )
-            fig_dc.update_traces(textposition="outside", textfont=dict(size=10.5, color=BODY))
+            fig_dc.update_traces(textposition="outside")
             fig_dc.update_xaxes(title_text="")
             fig_dc.update_yaxes(title_text="% of users", range=[0, 108])
-            st.plotly_chart(style_fig(fig_dc, height=325, show_legend=True, left=50, right=16, top=42, bottom=46), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_dc, height=325, show_legend=True, left=50, right=16, top=42, bottom=46),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
     wk_exp = orders[orders["since_launch"] & orders["is_night"]].groupby(["week_num", "experiment_group"], as_index=False).agg(orders=("order_id", "count"))
     piv_exp = wk_exp.pivot(index="week_num", columns="experiment_group", values="orders").reset_index()
@@ -2140,18 +1365,26 @@ elif active_tab == "Experiment":
     with ew1:
         with st.container(border=True):
             chart_header("Weekly Night Orders by Arm", "Both arms eased slightly after the Week 9 launch spike.")
-            fig_we = px.line(wk_exp, x="week_num", y="orders", color="experiment_group", markers=True, color_discrete_map={"free_delivery": NAVY, "control": COPPER})
+            fig_we = px.line(wk_exp, x="week_num", y="orders", color="experiment_group", markers=True, color_discrete_map={"free_delivery": BLUE, "control": AMBER})
             fig_we.update_xaxes(title_text="Week (Wk 9–16)", dtick=1)
             fig_we.update_yaxes(title_text="Night Orders")
-            st.plotly_chart(style_fig(fig_we, height=285, show_legend=True, left=52, right=16, top=42, bottom=42), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_we, height=285, show_legend=True, left=52, right=16, top=42, bottom=42),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
     with ew2:
         with st.container(border=True):
             chart_header("Weekly % Lift (Orders per User)", "Treatment minus control, scaled per assigned user.")
-            fig_lf = go.Figure(go.Bar(x=piv_exp["week_num"], y=piv_exp["lift_pct"], marker_color=COBALT, text=[f"+{v:.1f}%" for v in piv_exp["lift_pct"]], textposition="outside", textfont=dict(size=10, color=BODY)))
+            fig_lf = go.Figure(go.Bar(x=piv_exp["week_num"], y=piv_exp["lift_pct"], marker_color=TEAL, text=[f"+{v:.1f}%" for v in piv_exp["lift_pct"]], textposition="outside"))
             fig_lf.update_xaxes(title_text="Week", dtick=1)
             fig_lf.update_yaxes(title_text="% lift", range=[0, float(piv_exp["lift_pct"].max()) * 1.28])
-            st.plotly_chart(style_fig(fig_lf, height=285, show_legend=False, left=46, right=16, top=14, bottom=42), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_lf, height=285, show_legend=False, left=46, right=16, top=14, bottom=42),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
     with st.expander("View City-Level Experiment Summary Table"):
         st.dataframe(pd.DataFrame(ab_table_rows), use_container_width=True, hide_index=True)
@@ -2174,9 +1407,9 @@ elif active_tab == "Experiment":
 elif active_tab == "Data & SQL":
     render_kpi_grid(
         [
-            ("UTC Shifted to IST", f"{audit['utc_raw_rows']:,}", f"{audit['utc_false_night_flips']:,} false · {audit['utc_missed_night_flips']:,} missed", "t-navy"),
-            ("Duplicates Removed", f"{audit['normalized_dups_removed']:,}", f"vs {audit['naive_exact_dups']:,} naive exact", "t-burgundy"),
-            ("City Variants Fixed", f"{audit['city_standardized_rows']:,}", "13 messy spellings → 4 cities", "t-copper"),
+            ("UTC Shifted to IST", f"{audit['utc_raw_rows']:,}", f"{audit['utc_false_night_flips']:,} false · {audit['utc_missed_night_flips']:,} missed", "t-teal"),
+            ("Duplicates Removed", f"{audit['normalized_dups_removed']:,}", f"vs {audit['naive_exact_dups']:,} naive exact", "t-rose"),
+            ("City Variants Fixed", f"{audit['city_standardized_rows']:,}", "13 messy spellings → 4 cities", "t-amber"),
         ],
         cols=3,
     )
@@ -2188,7 +1421,7 @@ elif active_tab == "Data & SQL":
                 node=dict(
                     pad=16,
                     thickness=20,
-                    line=dict(color=SANKEY_LINE, width=0.8),
+                    line=dict(color="rgba(128,128,128,0.35)", width=0.8),
                     label=[
                         f"Raw ({audit['raw_rows']:,})",
                         f"After Dedup ({audit['raw_rows'] - audit['normalized_dups_removed']:,})",
@@ -2199,7 +1432,7 @@ elif active_tab == "Data & SQL":
                         f"Refunded ({audit['refunded_clean_rows']:,})",
                         f"Cancelled ({audit['cancelled_clean_rows']:,})",
                     ],
-                    color=[NAVY, COBALT, BURGUNDY, NAVY_SOFT, COPPER, EMERALD, "#BE123C", STONE],
+                    color=[SLATE, BLUE, ROSE, TEAL, AMBER, GREEN, "#BE123C", "#94A3B8"],
                 ),
                 link=dict(
                     source=[0, 0, 1, 1, 3, 3, 3],
@@ -2214,19 +1447,22 @@ elif active_tab == "Data & SQL":
                         audit["cancelled_clean_rows"],
                     ],
                     color=[
-                        "rgba(46,91,148,0.28)",
-                        "rgba(163,38,62,0.36)",
-                        "rgba(91,142,201,0.24)" if is_dark else "rgba(22,38,59,0.18)",
-                        "rgba(194,94,40,0.36)",
-                        "rgba(27,107,74,0.30)",
+                        "rgba(59,123,224,0.26)",
+                        "rgba(209,59,82,0.34)",
+                        "rgba(14,138,126,0.24)",
+                        "rgba(194,109,21,0.34)",
+                        "rgba(25,138,72,0.30)",
                         "rgba(190,18,60,0.32)",
-                        "rgba(124,135,148,0.34)",
+                        "rgba(148,163,184,0.32)",
                     ],
                 ),
-                textfont=dict(color=INK, size=11.5, family="Plus Jakarta Sans, sans-serif"),
             )
         )
-        st.plotly_chart(style_fig(fig_sk, height=325, show_legend=False, left=14, right=14, top=14, bottom=16), use_container_width=True)
+        st.plotly_chart(
+            style_fig(fig_sk, height=325, show_legend=False, left=14, right=14, top=14, bottom=16),
+            use_container_width=True,
+            theme="streamlit",
+        )
 
     q02_ranked = city_summary_df.sort_values("Net GMV", ascending=False)
     q02_str = " · ".join([f"{CITY_SHORT.get(r['City'], r['City'][:3])} {fmt_inr_short(r['Net GMV'])}" for _, r in q02_ranked.iterrows()])
@@ -2258,7 +1494,7 @@ elif active_tab == "Data & SQL":
             ["01_audit.py", "if content != '' raised DataFrame truth-value ValueError on crosstabs.", "Changed check to if content is not None: so tables log cleanly."],
             ["02_clean_and_solve.py", "DuckDB read_csv_auto() parsed UTC strings as TIMESTAMPTZ, silently stripping 'Z'.", "Forced types={'created_at': 'VARCHAR'} on load to count all 102,224 UTC strings."],
             ["02_clean_and_solve.py", "Stale DataFrame slice night_sl['cm_before_store'] raised KeyError before cost merge.", "Re-sliced post-merge and cross-checked counts against DuckDB SQL."],
-            ["app.py", "Dark config.toml leaked white text into light sidebar; squished st.tabs & hero contrast bugs.", "Explicitly styled native widgets for both Light/Dark modes, built spaced button nav, locked hero contrast."],
+            ["app.py", "Custom theme overrides broke contrast, squished st.tabs, & Plotly 6 removed titlefont.", "Switched to native Streamlit theme menu, spaced button nav, simpler Overview charts, & title.font."],
         ], columns=["File", "AI Defect Encountered", "Fix Verified"])
         st.dataframe(ai_log_df, use_container_width=True, hide_index=True)
         st.caption("Transparency note: Forecast & Q&A uses deterministic keyword routing over verified metrics (no external LLM API), avoiding hallucinated numbers in a public app.")
@@ -2306,12 +1542,16 @@ elif active_tab == "Forecast & Q&A":
 
             chart_header(f"4-Week Demand Forecast ({slope:+.1f} ord/wk)", f"Wk 17–20 projected total: ~{int(round(yf.sum())):,} orders (wide band reflects n = 8 wks).")
             fig_fc = go.Figure()
-            fig_fc.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name="Actual", line=dict(color=NAVY, width=2.4)))
-            fig_fc.add_trace(go.Scatter(x=np.concatenate([xf, xf[::-1]]), y=np.concatenate([yf + band, (yf - band)[::-1]]), fill="toself", fillcolor="rgba(224,132,70,0.18)" if is_dark else "rgba(194,94,40,0.14)", line=dict(color="rgba(0,0,0,0)"), name="95% band"))
-            fig_fc.add_trace(go.Scatter(x=xf, y=yf, mode="lines+markers", name="Forecast", line=dict(color=COPPER, width=2.2, dash="dash")))
+            fig_fc.add_trace(go.Scatter(x=x, y=y, mode="lines+markers", name="Actual", line=dict(color=BLUE, width=2.4)))
+            fig_fc.add_trace(go.Scatter(x=np.concatenate([xf, xf[::-1]]), y=np.concatenate([yf + band, (yf - band)[::-1]]), fill="toself", fillcolor="rgba(194,109,21,0.16)", line=dict(color="rgba(0,0,0,0)"), name="95% band"))
+            fig_fc.add_trace(go.Scatter(x=xf, y=yf, mode="lines+markers", name="Forecast", line=dict(color=AMBER, width=2.2, dash="dash")))
             fig_fc.update_xaxes(title_text="Week Number", dtick=1)
             fig_fc.update_yaxes(title_text="Night Orders / Week")
-            st.plotly_chart(style_fig(fig_fc, height=305, show_legend=True, left=52, right=14, top=42, bottom=42), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_fc, height=305, show_legend=True, left=52, right=14, top=42, bottom=42),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
     with b2:
         with st.container(border=True):
@@ -2328,12 +1568,16 @@ elif active_tab == "Forecast & Q&A":
                 color="Period",
                 barmode="group",
                 text_auto=".3f",
-                color_discrete_map={"Pre-launch": CONTROL_BAR_COLOR, "Since launch": COPPER},
+                color_discrete_map={"Pre-launch": SLATE, "Since launch": AMBER},
             )
-            fig_hl.update_traces(textposition="outside", textfont=dict(size=10.5, color=BODY))
+            fig_hl.update_traces(textposition="outside")
             fig_hl.update_xaxes(title_text="")
             fig_hl.update_yaxes(range=[3.25, 3.55], title_text="Day Orders / User")
-            st.plotly_chart(style_fig(fig_hl, height=305, show_legend=True, left=52, right=14, top=42, bottom=42), use_container_width=True)
+            st.plotly_chart(
+                style_fig(fig_hl, height=305, show_legend=True, left=52, right=14, top=42, bottom=42),
+                use_container_width=True,
+                theme="streamlit",
+            )
 
     c_chat, c_sql = st.columns([1.05, 1])
     with c_chat:
@@ -2447,10 +1691,10 @@ Do not shut down Night Owl globally, and do not keep free delivery.
 <div class="eyebrow">Boardroom One-Pager</div>
 <h2>CFO Memo: Zippto Night Owl</h2>
 </div>
-<div style="font-size:12px;color:{MUTED};text-align:right;line-height:1.55;">
+<div style="font-size:12px;text-align:right;line-height:1.55;">
 <b>To:</b> CFO &amp; VP Growth<br>
 <b>Date:</b> 24 Dec 2026<br>
-<b>Verdict:</b> <span style="color:{EMERALD};font-weight:700;">Selective Restructure</span>
+<b>Verdict:</b> <span style="color:{GREEN};font-weight:700;">Selective Restructure</span>
 </div>
 </div>
 <p><b>Decision:</b> End the ₹25 free-delivery waiver immediately ({fmt_inr_short(waived_fee_all)} waived in 8 weeks). Keep <b>Bengaluru</b> at ₹25 (est. ~<b>{blr_txt}</b>), optimise <b>Mumbai</b>, and run a 2-week 4 → 2 hub pilot in <b>Hyderabad &amp; Gurugram</b> while reviewing <b>NIGHT15</b>.</p>
@@ -2509,7 +1753,7 @@ Do not shut down Night Owl globally, and do not keep free delivery.
             "and Hyderabad alone is insignificant (p = 0.0558). Lift also did not translate to profit (-₹12.48 CM/user)."
         )
 
-# Footer + subtle corner watermark with LinkedIn
+# Footer (only place with author details — no floating watermark)
 st.markdown(
     """
 <div class="app-footer">
@@ -2520,9 +1764,6 @@ st.markdown(
 <a href="https://github.com/adityak12322/zippto-night-owl" target="_blank">GitHub</a> ·
 <a href="mailto:adityak12322@gmail.com">adityak12322@gmail.com</a>
 </div>
-</div>
-<div class="corner-watermark">
-Aditya Kumar · <a href="https://www.linkedin.com/in/aditya-kumar-a027b9256" target="_blank">linkedin.com/in/aditya-kumar-a027b9256</a>
 </div>
 """,
     unsafe_allow_html=True,
