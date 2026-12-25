@@ -1,3 +1,4 @@
+import gc
 import json
 import re
 from pathlib import Path
@@ -486,28 +487,73 @@ def fmt_count_short(val: float) -> str:
     return f"{int(val):,}"
 
 
-@st.cache_data
-def load_data():
+def get_orders_sql_source() -> str:
     clean_dir = Path("cleaned")
     orders_pq = clean_dir / "orders_delivered.parquet"
-    orders_df = (
-        pd.read_parquet(orders_pq)
-        if orders_pq.exists()
-        else pd.read_csv(clean_dir / "orders_delivered.csv")
-    )
-    for col in ["is_night", "since_launch", "is_on_time", "is_refunded"]:
-        orders_df[col] = orders_df[col].astype(bool)
+    orders_csv = clean_dir / "orders_delivered.csv"
+    if orders_pq.exists():
+        path_str = orders_pq.resolve().as_posix().replace("'", "''")
+        return f"read_parquet('{path_str}')"
+    path_str = orders_csv.resolve().as_posix().replace("'", "''")
+    return f"read_csv_auto('{path_str}')"
+
+
+@st.cache_resource
+def load_data():
+    """Aggregate 316,981 rows in DuckDB to a compact cube (~5k rows) so RAM stays low across sessions."""
+    clean_dir = Path("cleaned")
+    orders_src_sql = get_orders_sql_source()
+    users_csv_path = (clean_dir / "user_summary.csv").resolve().as_posix().replace("'", "''")
+
+    con = duckdb.connect(":memory:")
+    try:
+        con.execute("SET memory_limit='256MB'; SET threads=1;")
+        agg_df = con.execute(
+            f"""
+            SELECT
+                CAST(since_launch AS BOOLEAN) AS since_launch,
+                CAST(week_num AS INTEGER) AS week_num,
+                COALESCE(CAST(city AS VARCHAR), '') AS city,
+                CAST(hour_ist AS INTEGER) AS hour_ist,
+                CAST(is_night AS BOOLEAN) AS is_night,
+                COALESCE(CAST(experiment_group AS VARCHAR), '') AS experiment_group,
+                COALESCE(CAST(hour_band AS VARCHAR), '') AS hour_band,
+                COALESCE(CAST(promo_code_clean AS VARCHAR), 'NONE') AS promo_code_clean,
+                COUNT(*)::BIGINT AS orders,
+                COALESCE(SUM(gmv), 0.0)::DOUBLE AS gmv_sum,
+                COALESCE(SUM(refund_gmv), 0.0)::DOUBLE AS refund_gmv_sum,
+                COALESCE(SUM(discount), 0.0)::DOUBLE AS discount_sum,
+                COALESCE(SUM(delivery_fee), 0.0)::DOUBLE AS delivery_fee_sum,
+                COALESCE(SUM(rider_cost), 0.0)::DOUBLE AS rider_cost_sum,
+                COALESCE(SUM(packaging_cost), 0.0)::DOUBLE AS packaging_cost_sum,
+                COALESCE(SUM(cm_before_store), 0.0)::DOUBLE AS cm_before_store_sum,
+                COALESCE(SUM(promised_minutes), 0.0)::DOUBLE AS promised_min_sum,
+                COALESCE(SUM(delivered_minutes), 0.0)::DOUBLE AS delivered_min_sum,
+                SUM(CASE WHEN CAST(is_on_time AS BOOLEAN) THEN 1 ELSE 0 END)::BIGINT AS on_time_cnt,
+                SUM(CASE WHEN CAST(is_refunded AS BOOLEAN) THEN 1 ELSE 0 END)::BIGINT AS refunded_cnt
+            FROM {orders_src_sql}
+            GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
+            """
+        ).df()
+        clean_sample_df = con.execute(f"SELECT * FROM {orders_src_sql} LIMIT 100").df()
+    finally:
+        con.close()
+
     sn_df = pd.read_csv(clean_dir / "store_nights.csv")
     sp_df = pd.read_csv(clean_dir / "store_performance.csv")
     wk_df = pd.read_csv(clean_dir / "weekly_metrics.csv")
     wk_df["is_night"] = wk_df["is_night"].astype(bool)
-    usr_df = pd.read_csv(clean_dir / "user_summary.csv")
+    usr_df = pd.read_csv(
+        clean_dir / "user_summary.csv",
+        usecols=["city", "experiment_group", "night_orders"],
+    )
     audit_obj = json.loads((clean_dir / "audit_summary.json").read_text(encoding="utf-8"))
     sql_raw = Path("sql/answers_queries.sql").read_text(encoding="utf-8")
-    return orders_df, sn_df, sp_df, wk_df, usr_df, audit_obj, sql_raw
+    gc.collect()
+    return agg_df, clean_sample_df, sn_df, sp_df, wk_df, usr_df, audit_obj, sql_raw, orders_src_sql, users_csv_path
 
 
-@st.cache_data
+@st.cache_resource
 def load_raw_sample():
     for p in [Path("data/orders.csv"), Path("data/sample_orders_raw.csv")]:
         if p.exists():
@@ -515,7 +561,7 @@ def load_raw_sample():
     return None, None
 
 
-orders, store_nights, store_perf, weekly, users, audit, sql_text = load_data()
+agg_orders, cleaned_sample_100, store_nights, store_perf, weekly, users, audit, sql_text, orders_src_sql, users_csv_sql = load_data()
 
 sql_blocks = {}
 for chunk in sql_text.split("-- Q"):
@@ -525,35 +571,46 @@ for chunk in sql_text.split("-- Q"):
     header, *body = c.splitlines()
     sql_blocks["Q" + header.strip()] = "\n".join(body).strip()
 
-# Full-population metrics computed directly from cleaned tables
-all_cities = sorted(orders["city"].unique().tolist())
-post_all = orders[orders["since_launch"]]
+# Full-population metrics computed from the exact additive cube (zero row-level copy in RAM)
+all_cities = sorted(agg_orders["city"].unique().tolist())
+post_all = agg_orders[agg_orders["since_launch"]]
 post_night_all = post_all[post_all["is_night"]]
 post_day_all = post_all[~post_all["is_night"]]
 ctrl_night_all = post_night_all[post_night_all["experiment_group"] == "control"]
 treat_night_all = post_night_all[post_night_all["experiment_group"] == "free_delivery"]
 
+total_delivered_all = int(agg_orders["orders"].sum())
+post_ord_cnt = float(post_all["orders"].sum())
+post_night_cnt = float(post_night_all["orders"].sum())
+post_day_cnt = float(post_day_all["orders"].sum())
+ctrl_night_cnt = float(ctrl_night_all["orders"].sum())
+treat_night_cnt = float(treat_night_all["orders"].sum())
+
 total_store_cost_all = float(store_nights["night_store_cost"].sum())
-total_night_cm_all = float(post_night_all["cm_before_store"].sum()) - total_store_cost_all
-night_cm_per_ord_all = total_night_cm_all / len(post_night_all)
-day_cm_per_ord_all = float(post_day_all["cm_before_store"].mean())
+total_night_cm_all = float(post_night_all["cm_before_store_sum"].sum()) - total_store_cost_all
+night_cm_per_ord_all = total_night_cm_all / post_night_cnt
+day_cm_per_ord_all = float(post_day_all["cm_before_store_sum"].sum()) / post_day_cnt
 
-night_share_all = 100.0 * len(post_night_all) / len(post_all)
-night_aov_all = float(post_night_all["gmv"].mean())
-day_aov_all = float(post_day_all["gmv"].mean())
-night_ontime_all = 100.0 * float(post_night_all["is_on_time"].mean())
-day_ontime_all = 100.0 * float(post_day_all["is_on_time"].mean())
-night_del_avg = float(post_night_all["delivered_minutes"].mean())
-day_del_avg = float(post_day_all["delivered_minutes"].mean())
-night_ref_gmv_pct = 100.0 * float(post_night_all["refund_gmv"].sum()) / float(post_night_all["gmv"].sum())
-day_ref_gmv_pct = 100.0 * float(post_day_all["refund_gmv"].sum()) / float(post_day_all["gmv"].sum())
-night_ref_ord_pct = 100.0 * float(post_night_all["is_refunded"].mean())
-day_ref_ord_pct = 100.0 * float(post_day_all["is_refunded"].mean())
+night_share_all = 100.0 * post_night_cnt / post_ord_cnt
+night_aov_all = float(post_night_all["gmv_sum"].sum()) / post_night_cnt
+day_aov_all = float(post_day_all["gmv_sum"].sum()) / post_day_cnt
+night_ontime_all = 100.0 * float(post_night_all["on_time_cnt"].sum()) / post_night_cnt
+day_ontime_all = 100.0 * float(post_day_all["on_time_cnt"].sum()) / post_day_cnt
+night_del_avg = float(post_night_all["delivered_min_sum"].sum()) / post_night_cnt
+day_del_avg = float(post_day_all["delivered_min_sum"].sum()) / post_day_cnt
+night_ref_gmv_pct = 100.0 * float(post_night_all["refund_gmv_sum"].sum()) / float(post_night_all["gmv_sum"].sum())
+day_ref_gmv_pct = 100.0 * float(post_day_all["refund_gmv_sum"].sum()) / float(post_day_all["gmv_sum"].sum())
+night_ref_ord_pct = 100.0 * float(post_night_all["refunded_cnt"].sum()) / post_night_cnt
+day_ref_ord_pct = 100.0 * float(post_day_all["refunded_cnt"].sum()) / post_day_cnt
 
-breakeven_blended = 2300.0 / float(post_night_all["cm_before_store"].mean())
-breakeven_ctrl = 2300.0 / float(ctrl_night_all["cm_before_store"].mean())
-breakeven_treat = 2300.0 / float(treat_night_all["cm_before_store"].mean())
-waived_fee_all = len(treat_night_all) * 25.0
+night_pre_cm_ord = float(post_night_all["cm_before_store_sum"].sum()) / post_night_cnt
+ctrl_pre_cm_ord = float(ctrl_night_all["cm_before_store_sum"].sum()) / ctrl_night_cnt
+treat_pre_cm_ord = float(treat_night_all["cm_before_store_sum"].sum()) / treat_night_cnt
+
+breakeven_blended = 2300.0 / night_pre_cm_ord
+breakeven_ctrl = 2300.0 / ctrl_pre_cm_ord
+breakeven_treat = 2300.0 / treat_pre_cm_ord
+waived_fee_all = treat_night_cnt * 25.0
 
 n_treat_users = int((users["experiment_group"] == "free_delivery").sum())
 n_ctrl_users = int((users["experiment_group"] == "control").sum())
@@ -577,20 +634,22 @@ city_summary_rows = []
 for city in all_cities:
     c_post = post_all[post_all["city"] == city]
     c_night = post_night_all[post_night_all["city"] == city]
+    c_night_cnt = float(c_night["orders"].sum())
     c_sc = float(store_nights[store_nights["city"] == city]["night_store_cost"].sum())
-    c_actual_cm = float(c_night["cm_before_store"].sum()) - c_sc
-    c_net_gmv = float((c_post["gmv"] - c_post["refund_gmv"]).sum())
+    c_actual_cm = float(c_night["cm_before_store_sum"].sum()) - c_sc
+    c_net_gmv = float(c_post["gmv_sum"].sum() - c_post["refund_gmv_sum"].sum())
     c_u = users[users["city"] == city]
     c_ctrl_rate = float(c_u[c_u["experiment_group"] == "control"]["night_orders"].mean())
-    c_ctrl_cm_ord = float(ctrl_night_all[ctrl_night_all["city"] == city]["cm_before_store"].mean())
+    c_ctrl_slice = ctrl_night_all[ctrl_night_all["city"] == city]
+    c_ctrl_cm_ord = float(c_ctrl_slice["cm_before_store_sum"].sum()) / float(c_ctrl_slice["orders"].sum())
     c_est_25 = (len(c_u) * c_ctrl_rate * c_ctrl_cm_ord) - c_sc
     c_ord_per_sn = float(store_perf[store_perf["city"] == city]["orders_per_night"].mean())
     city_summary_rows.append({
         "City": city,
         "Net GMV": c_net_gmv,
-        "Night Orders": len(c_night),
+        "Night Orders": int(c_night_cnt),
         "Ord/Store-Night": round(c_ord_per_sn, 1),
-        "Actual CM/Ord": c_actual_cm / len(c_night),
+        "Actual CM/Ord": c_actual_cm / c_night_cnt,
         "Actual 8-Wk CM": c_actual_cm,
         "Est. CM @ ₹25*": c_est_25,
     })
@@ -617,11 +676,11 @@ if not sel_cities:
     st.stop()
 
 if period_choice == "Since Launch (Wk 9–16)":
-    base_df = orders[orders["since_launch"]]
+    base_df = agg_orders[agg_orders["since_launch"]]
 elif period_choice == "Pre-Launch (Wk 1–8)":
-    base_df = orders[~orders["since_launch"]]
+    base_df = agg_orders[~agg_orders["since_launch"]]
 else:
-    base_df = orders
+    base_df = agg_orders
 
 base_df = base_df[base_df["city"].isin(sel_cities)]
 f_df = base_df if exp_choice == "All" else base_df[base_df["experiment_group"] == exp_choice]
@@ -740,22 +799,22 @@ active_tab = st.session_state["nav_tab"]
 # SECTION 1: OVERVIEW
 # ------------------------------------------------------------------
 if active_tab == "Overview":
-    if len(f_df) == 0:
+    total_ord = int(f_df["orders"].sum())
+    if total_ord == 0:
         st.info("No orders match the current filters (Weeks 1–8 have no night orders).")
     else:
-        total_ord = len(f_df)
-        gross_gmv = float(f_df["gmv"].sum())
-        net_gmv = float((f_df["gmv"] - f_df["refund_gmv"]).sum())
-        night_ord = int(f_df["is_night"].sum())
+        gross_gmv = float(f_df["gmv_sum"].sum())
+        ref_amt = float(f_df["refund_gmv_sum"].sum())
+        net_gmv = gross_gmv - ref_amt
+        night_ord = int(f_df.loc[f_df["is_night"], "orders"].sum())
         night_share = 100.0 * night_ord / total_ord
-        on_time_pct = 100.0 * float(f_df["is_on_time"].mean())
-        avg_prom = float(f_df["promised_minutes"].mean())
-        avg_del = float(f_df["delivered_minutes"].mean())
+        on_time_pct = 100.0 * float(f_df["on_time_cnt"].sum()) / total_ord
+        avg_prom = float(f_df["promised_min_sum"].sum()) / total_ord
+        avg_del = float(f_df["delivered_min_sum"].sum()) / total_ord
         store_cost_total = float(sn_filtered["night_store_cost"].sum()) if include_store_cost else 0.0
-        cm_after = float(f_df["cm_before_store"].sum()) - store_cost_total
+        cm_after = float(f_df["cm_before_store_sum"].sum()) - store_cost_total
         cm_per_ord = cm_after / total_ord
         aov = gross_gmv / total_ord
-        ref_amt = float(f_df["refund_gmv"].sum())
         ref_rate = 100.0 * ref_amt / gross_gmv if gross_gmv > 0 else 0.0
 
         render_kpi_grid(
@@ -788,18 +847,18 @@ if active_tab == "Overview":
         r1a, r1b = st.columns([1.12, 1])
         with r1a:
             with st.container(border=True):
-                wf_df = orders[orders["since_launch"] & orders["is_night"] & orders["city"].isin(sel_cities)]
+                wf_df = agg_orders[agg_orders["since_launch"] & agg_orders["is_night"] & agg_orders["city"].isin(sel_cities)]
                 if exp_choice != "All":
                     wf_df = wf_df[wf_df["experiment_group"] == exp_choice]
-                n_w = len(wf_df)
+                n_w = float(wf_df["orders"].sum())
                 if n_w == 0:
                     st.info("No night orders in this selection.")
                 else:
-                    gm_full = 0.22 * float(wf_df["gmv"].mean())
-                    disc_drag = -0.22 * float(wf_df["discount"].mean())
-                    fee_rev = float(wf_df["delivery_fee"].mean())
-                    rider_c = -float(wf_df["rider_cost"].mean())
-                    pkg_c = -float(wf_df["packaging_cost"].mean())
+                    gm_full = 0.22 * (float(wf_df["gmv_sum"].sum()) / n_w)
+                    disc_drag = -0.22 * (float(wf_df["discount_sum"].sum()) / n_w)
+                    fee_rev = float(wf_df["delivery_fee_sum"].sum()) / n_w
+                    rider_c = -(float(wf_df["rider_cost_sum"].sum()) / n_w)
+                    pkg_c = -(float(wf_df["packaging_cost_sum"].sum()) / n_w)
                     sc_ord = -(float(sn_filtered["night_store_cost"].sum()) / n_w) if exp_choice == "All" else 0.0
                     final_val = gm_full + disc_drag + fee_rev + rider_c + pkg_c + sc_ord
 
@@ -815,7 +874,6 @@ if active_tab == "Overview":
                     )
                     chart_header(bd_title, bd_sub)
 
-                    # Simple horizontal bar chart (ordered so Final Profit / Loss sits at the bottom)
                     bd_items = [
                         ("Final Profit / Loss", final_val, GREEN if final_val >= 0 else ROSE),
                         ("Store Cost (fixed)" if exp_choice == "All" else "Store Cost (excl.)", sc_ord, ROSE if sc_ord < 0 else SLATE),
@@ -854,9 +912,9 @@ if active_tab == "Overview":
         with r1b:
             with st.container(border=True):
                 c_night = (
-                    orders[orders["since_launch"] & orders["is_night"] & orders["city"].isin(sel_cities)]
+                    agg_orders[agg_orders["since_launch"] & agg_orders["is_night"] & agg_orders["city"].isin(sel_cities)]
                     .groupby("city", as_index=False)
-                    .agg(night_orders=("order_id", "count"), cm_bef=("cm_before_store", "sum"))
+                    .agg(night_orders=("orders", "sum"), cm_bef=("cm_before_store_sum", "sum"))
                     .merge(
                         sn_filtered.groupby("city", as_index=False).agg(store_cost=("night_store_cost", "sum")),
                         on="city",
@@ -897,8 +955,8 @@ if active_tab == "Overview":
         r2a, r2b = st.columns([1.08, 1])
         with r2a:
             with st.container(border=True):
-                hr_src = orders[orders["since_launch"] & orders["city"].isin(sel_cities)]
-                hr_df = hr_src.groupby("hour_ist", as_index=False).agg(orders=("order_id", "count"))
+                hr_src = agg_orders[agg_orders["since_launch"] & agg_orders["city"].isin(sel_cities)]
+                hr_df = hr_src.groupby("hour_ist", as_index=False).agg(orders=("orders", "sum"))
                 full_h = pd.DataFrame({"hour_ist": range(24)}).merge(hr_df, on="hour_ist", how="left")
                 full_h["orders"] = full_h["orders"].fillna(0)
                 full_h["Window"] = np.where(
@@ -934,9 +992,9 @@ if active_tab == "Overview":
         with r2b:
             with st.container(border=True):
                 cd_src = (
-                    orders[orders["since_launch"] & orders["city"].isin(sel_cities)]
+                    agg_orders[agg_orders["since_launch"] & agg_orders["city"].isin(sel_cities)]
                     .groupby(["city", "is_night"], as_index=False)
-                    .agg(orders=("order_id", "count"))
+                    .agg(orders=("orders", "sum"))
                 )
                 cd_src["Window"] = cd_src["is_night"].map({True: "Night (00–04 IST)", False: "Day (04–24 IST)"})
                 city_totals = cd_src.groupby("city")["orders"].transform("sum")
@@ -975,12 +1033,12 @@ if active_tab == "Overview":
 
         render_notes([
             ("1. The SLA Illusion", f"Night on-time ({night_ontime_all:.2f}%) beats day ({day_ontime_all:.2f}%) only because night promises 15 min vs 10 min day. Night deliveries average {night_del_avg:.2f}m vs {day_del_avg:.2f}m ({night_del_avg - day_del_avg:.2f}m slower).", "nc-amber"),
-            ("2. Subsidy Fails Unit Math", f"Waiving ₹25 cost {fmt_inr_short(waived_fee_all)} for ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f}/order vs ₹{float(treat_night_all['cm_before_store'].mean()):.2f} pre-store margin).", "nc-rose"),
+            ("2. Subsidy Fails Unit Math", f"Waiving ₹25 cost {fmt_inr_short(waived_fee_all)} for ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f}/order vs ₹{treat_pre_cm_ord:.2f} pre-store margin).", "nc-rose"),
             ("3. Density Drives P&L", "Pre-store margin is similar across cities (~₹48–50). Hyd & Gur bleed because ₹2,300/night spreads over ~23 orders vs ~45 in Bengaluru.", "nc-blue"),
         ])
 
         with st.container(border=True):
-            wk_c = orders[orders["city"].isin(sel_cities)].groupby(["week_num", "is_night"], as_index=False).agg(orders=("order_id", "count"))
+            wk_c = agg_orders[agg_orders["city"].isin(sel_cities)].groupby(["week_num", "is_night"], as_index=False).agg(orders=("orders", "sum"))
             wk_night_only = wk_c[wk_c["is_night"]].sort_values("week_num")
             wk_sub = "Week 1 starts 3 Aug 2026; night delivery launched Week 9 (28 Sep 2026)."
             if len(wk_night_only) >= 2:
@@ -1082,8 +1140,9 @@ elif active_tab == "Simulator":
         est_orders = len(cu_all) * base_rate_25 * fee_mult * hub_mult
 
         cb = ctrl_night_all[ctrl_night_all["city"] == city]
-        avg_gmv = float(cb["gmv"].mean())
-        avg_disc = float(cb["discount"].mean()) * (1.0 - sim_promo_cut / 100.0)
+        cb_n = float(cb["orders"].sum())
+        avg_gmv = float(cb["gmv_sum"].sum()) / cb_n
+        avg_disc = (float(cb["discount_sum"].sum()) / cb_n) * (1.0 - sim_promo_cut / 100.0)
         cm_bef = 0.22 * (avg_gmv - avg_disc) + sim_fee - sim_rider - 7.0
         fixed_cost = n_st * audit["night_count"] * 2300.0
         tot_cm = est_orders * cm_bef - fixed_cost
@@ -1221,7 +1280,13 @@ elif active_tab == "Simulator":
 
     with g3b:
         with st.container(border=True):
-            hb = orders[orders["since_launch"] & orders["city"].isin(sel_cities)].groupby("hour_band", as_index=False).agg(avg_rider=("rider_cost", "mean"), cm_bef=("cm_before_store", "mean"))
+            hb = (
+                agg_orders[agg_orders["since_launch"] & agg_orders["city"].isin(sel_cities)]
+                .groupby("hour_band", as_index=False)
+                .agg(orders=("orders", "sum"), rider_sum=("rider_cost_sum", "sum"), cm_sum=("cm_before_store_sum", "sum"))
+            )
+            hb["avg_rider"] = hb["rider_sum"] / hb["orders"]
+            hb["cm_bef"] = hb["cm_sum"] / hb["orders"]
             chart_header("Margin vs Rider Cost by Hour Band", "Pre-store contribution margin (Wk 9–16).")
             fig_hb = go.Figure()
             fig_hb.add_trace(go.Bar(name="Pre-store CM", x=hb["hour_band"], y=hb["cm_bef"], marker_color=BLUE, text=[f"₹{v:.1f}" for v in hb["cm_bef"]], textposition="outside"))
@@ -1235,7 +1300,13 @@ elif active_tab == "Simulator":
             )
 
         with st.container(border=True):
-            pr = orders[orders["since_launch"] & orders["is_night"] & orders["city"].isin(sel_cities)].groupby("promo_code_clean", as_index=False).agg(orders=("order_id", "count"), cm_bef=("cm_before_store", "mean")).sort_values("cm_bef")
+            pr = (
+                agg_orders[agg_orders["since_launch"] & agg_orders["is_night"] & agg_orders["city"].isin(sel_cities)]
+                .groupby("promo_code_clean", as_index=False)
+                .agg(orders=("orders", "sum"), cm_sum=("cm_before_store_sum", "sum"))
+            )
+            pr["cm_bef"] = pr["cm_sum"] / pr["orders"]
+            pr = pr.sort_values("cm_bef")
             drag_val = 0.0
             if {"NONE", "NIGHT15"}.issubset(set(pr["promo_code_clean"])):
                 drag_val = float(pr.loc[pr["promo_code_clean"] == "NONE", "cm_bef"].iloc[0]) - float(pr.loc[pr["promo_code_clean"] == "NIGHT15", "cm_bef"].iloc[0])
@@ -1358,7 +1429,11 @@ elif active_tab == "Experiment":
                 theme="streamlit",
             )
 
-    wk_exp = orders[orders["since_launch"] & orders["is_night"]].groupby(["week_num", "experiment_group"], as_index=False).agg(orders=("order_id", "count"))
+    wk_exp = (
+        agg_orders[agg_orders["since_launch"] & agg_orders["is_night"]]
+        .groupby(["week_num", "experiment_group"], as_index=False)
+        .agg(orders=("orders", "sum"))
+    )
     piv_exp = wk_exp.pivot(index="week_num", columns="experiment_group", values="orders").reset_index()
     piv_exp["lift_pct"] = 100.0 * ((piv_exp["free_delivery"] / n_treat_users) / (piv_exp["control"] / n_ctrl_users) - 1.0)
 
@@ -1396,7 +1471,7 @@ elif active_tab == "Experiment":
         f"(1) <b>Novelty / short horizon:</b> An 8-week test can overstate steady-state habit. "
         f"(2) <b>Spillover (SUTVA):</b> Shared phones or addresses can cross control and treatment arms. "
         f"(3) <b>Subsidy ROI:</b> {fmt_inr_short(waived_fee_all)} waived bought ~{int(round(inc_orders_est)):,} extra orders "
-        f"(~₹{subsidy_per_extra:,.0f}/order vs ₹{float(treat_night_all['cm_before_store'].mean()):.2f} pre-store CM). "
+        f"(~₹{subsidy_per_extra:,.0f}/order vs ₹{treat_pre_cm_ord:.2f} pre-store CM). "
         f"(4) <b>Cannibalization:</b> Post-launch day orders were 3.4539 vs 3.4213 (p = 0.2752), no clear drop."
         f"</div>",
         unsafe_allow_html=True,
@@ -1475,9 +1550,9 @@ elif active_tab == "Data & SQL":
     with st.container(border=True):
         chart_header("Official 12 Business Questions — Live-Verified Answers (Q01–Q12)", "Computed dynamically from cleaned tables and cross-checked with DuckDB SQL.")
         answers_table = pd.DataFrame([
-            ["Q01", "Delivered orders (all 16 wks)", f"{len(orders):,}", "Deduped, non-test, delivered only"],
+            ["Q01", "Delivered orders (all 16 wks)", f"{total_delivered_all:,}", "Deduped, non-test, delivered only"],
             ["Q02", "Net GMV by city (Wk 9–16)", q02_str, "Gross minus linked -R refunds"],
-            ["Q03", "Night share since launch", f"{night_share_all:.2f}% ({len(post_night_all):,} / {len(post_all):,})", "00:00–04:00 IST"],
+            ["Q03", "Night share since launch", f"{night_share_all:.2f}% ({int(post_night_cnt):,} / {int(post_ord_cnt):,})", "00:00–04:00 IST"],
             ["Q04", "AOV (GMV) Night vs Day", f"₹{night_aov_all:,.2f} vs ₹{day_aov_all:,.2f}", f"₹{day_aov_all - night_aov_all:,.2f} smaller night basket"],
             ["Q05", "On-time % Night vs Day", f"{night_ontime_all:.2f}% vs {day_ontime_all:.2f}%", "15m SLA (night) vs 10m SLA (day)"],
             ["Q06", "Contribution margin / order", f"Night {fmt_inr_signed(night_cm_per_ord_all)} · Day {fmt_inr_signed(day_cm_per_ord_all)}", f"Incl. {audit['total_store_nights']} store-nights ({fmt_inr_short(total_store_cost_all)})"],
@@ -1495,7 +1570,7 @@ elif active_tab == "Data & SQL":
             ["01_audit.py", "if content != '' raised DataFrame truth-value ValueError on crosstabs.", "Changed check to if content is not None: so tables log cleanly."],
             ["02_clean_and_solve.py", "DuckDB read_csv_auto() parsed UTC strings as TIMESTAMPTZ, silently stripping 'Z'.", "Forced types={'created_at': 'VARCHAR'} on load to count all 102,224 UTC strings."],
             ["02_clean_and_solve.py", "Stale DataFrame slice night_sl['cm_before_store'] raised KeyError before cost merge.", "Re-sliced post-merge and cross-checked counts against DuckDB SQL."],
-            ["app.py", "Custom theme overrides broke contrast, squished st.tabs, & Plotly 6 removed titlefont.", "Switched to native Streamlit theme menu, spaced button nav, simpler Overview charts, & title.font."],
+            ["app.py", "Full 316k-row pandas copies via @st.cache_data triggered Streamlit Cloud OOM; Plotly 6 removed titlefont.", "Aggregated inside DuckDB into a compact shared cube via @st.cache_resource, used on-demand Parquet SQL views, and updated to title.font."],
         ], columns=["File", "AI Defect Encountered", "Fix Verified"])
         st.dataframe(ai_log_df, use_container_width=True, hide_index=True)
         st.caption("Transparency note: Forecast & Q&A uses deterministic keyword routing over verified metrics (no external LLM API), avoiding hallucinated numbers in a public app.")
@@ -1520,11 +1595,10 @@ elif active_tab == "Data & SQL":
             else:
                 st.info("Raw data/orders.csv (~36 MB) is excluded from deployment via .gitignore to keep the repo lightweight.")
         else:
-            cleaned_sample = orders.head(100)
-            st.dataframe(cleaned_sample, use_container_width=True, hide_index=True)
+            st.dataframe(cleaned_sample_100, use_container_width=True, hide_index=True)
             st.download_button(
                 "Download 100-row cleaned sample (CSV)",
-                data=cleaned_sample.to_csv(index=False).encode("utf-8"),
+                data=cleaned_sample_100.to_csv(index=False).encode("utf-8"),
                 file_name="zippto_cleaned_sample_100.csv",
                 mime="text/csv",
             )
@@ -1601,7 +1675,7 @@ elif active_tab == "Forecast & Q&A":
                 if any(k in ql for k in ["break", "profit", "bengaluru", "sben01", "top"]):
                     return f"Break-even is {breakeven_blended:.1f} ord/store-night blended ({breakeven_ctrl:.1f} at ₹25 fee). SBEN01 is the only profitable store (+₹0.25/ord, 46.2 ord/night)."
                 if any(k in ql for k in ["experiment", "free", "lift", "control", "roi", "a/b", "subsidy"]):
-                    return f"Free delivery lifted orders/user by +{overall_lift_pct:.2f}% (CI [10.22%, 19.80%], p = {overall_welch_p:.2e}), waiving {fmt_inr_short(waived_fee_all)} for ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f}/ord vs ₹{float(treat_night_all['cm_before_store'].mean()):.2f} pre-store CM)."
+                    return f"Free delivery lifted orders/user by +{overall_lift_pct:.2f}% (CI [10.22%, 19.80%], p = {overall_welch_p:.2e}), waiving {fmt_inr_short(waived_fee_all)} for ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f}/ord vs ₹{treat_pre_cm_ord:.2f} pre-store CM)."
                 if any(k in ql for k in ["time", "sla", "late", "illusion", "15", "10"]):
                     return f"Night on-time is {night_ontime_all:.2f}% vs {day_ontime_all:.2f}% day because night SLA is 15m (avg {night_del_avg:.2f}m) vs 10m day (avg {day_del_avg:.2f}m)."
                 if any(k in ql for k in ["repeat", "habit", "retention"]):
@@ -1652,16 +1726,26 @@ elif active_tab == "Forecast & Q&A":
                 if re.search(r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|CREATE|COPY|EXPORT|ATTACH|INSTALL|LOAD)\b", user_sql, re.I):
                     st.error("Read-only sandbox: only SELECT / WITH queries are allowed.")
                 else:
+                    con_sb = None
                     try:
                         con_sb = duckdb.connect(":memory:")
-                        con_sb.register("orders_delivered", orders)
+                        con_sb.execute("SET memory_limit='256MB'; SET threads=1;")
+                        con_sb.execute(f"CREATE VIEW orders_delivered AS SELECT * FROM {orders_src_sql}")
+                        con_sb.execute(f"CREATE VIEW user_summary AS SELECT * FROM read_csv_auto('{users_csv_sql}')")
                         con_sb.register("store_nights", store_nights)
                         con_sb.register("store_performance", store_perf)
-                        con_sb.register("user_summary", users)
-                        st.dataframe(con_sb.execute(user_sql).df(), use_container_width=True, hide_index=True)
-                        con_sb.close()
+                        q_clean = user_sql.strip().rstrip(";")
+                        q_exec = f"SELECT * FROM ({q_clean}) LIMIT 1000" if re.match(r"^\s*(SELECT|WITH)\b", q_clean, re.I) else q_clean
+                        res_df = con_sb.execute(q_exec).df()
+                        st.dataframe(res_df, use_container_width=True, hide_index=True)
+                        if len(res_df) == 1000:
+                            st.caption("Showing first 1,000 rows to keep cloud memory stable.")
                     except Exception as exc:
                         st.error(f"SQL Error: {exc}")
+                    finally:
+                        if con_sb is not None:
+                            con_sb.close()
+                        gc.collect()
 
 # ------------------------------------------------------------------
 # SECTION 6: CFO MEMO (M6)
@@ -1682,7 +1766,7 @@ Do not shut down Night Owl globally, and do not keep free delivery.
 
 ## Three Pieces of Evidence
 - **Density drives loss:** Blended night CM is {fmt_inr_signed(night_cm_per_ord_all)}/ord ({fmt_inr_short(total_night_cm_all)}). Hyderabad (-₹52.14) and Gurugram (-₹50.65) represent {hyd_gur_share:.1f}% of total loss due to ~23 ord/store-night vs ~45 in Bengaluru (SBEN01 earns +₹0.25/ord).
-- **Subsidy fails ROI:** A/B lift was +{overall_lift_pct:.2f}% (95% CI [10.22%, 19.80%], p = {overall_welch_p:.2e}; SRM p = 0.339), yet {fmt_inr_short(waived_fee_all)} waived bought ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f} each vs ₹{float(treat_night_all['cm_before_store'].mean()):.2f} pre-store CM). Trial was flat (p = 0.384).
+- **Subsidy fails ROI:** A/B lift was +{overall_lift_pct:.2f}% (95% CI [10.22%, 19.80%], p = {overall_welch_p:.2e}; SRM p = 0.339), yet {fmt_inr_short(waived_fee_all)} waived bought ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f} each vs ₹{treat_pre_cm_ord:.2f} pre-store CM). Trial was flat (p = 0.384).
 - **No habit halo yet:** Weekly night orders eased from 3,946 (Wk 9) to 3,538 (Wk 16); day orders among night buyers shifted -0.43%; night SLA is 15m vs 10m day.
 
 ## Risks & Mitigations
@@ -1707,7 +1791,7 @@ Do not shut down Night Owl globally, and do not keep free delivery.
 </div>
 <p><b>Decision:</b> End the ₹25 free-delivery waiver immediately ({fmt_inr_short(waived_fee_all)} waived in 8 weeks). Keep <b>Bengaluru</b> at ₹25 (est. ~<b>{blr_txt}</b>), optimise <b>Mumbai</b>, and run a 2-week 4 → 2 hub pilot in <b>Hyderabad &amp; Gurugram</b> while reviewing <b>NIGHT15</b>.</p>
 <p><b>1. Density drives {hyd_gur_share:.1f}% of losses.</b> Blended night CM is <b>{fmt_inr_signed(night_cm_per_ord_all)}/ord ({fmt_inr_short(total_night_cm_all)})</b>. Pre-store margin is comparable across cities (~₹48–50), but Hyderabad (-₹52.14) and Gurugram (-₹50.65) split ₹2,300/store-night across ~23 orders vs ~45 in Bengaluru.</p>
-<p><b>2. Free delivery is negative-ROI.</b> Clean A/B test (SRM p = 0.339, A/A p = 0.826) delivered <b>+{overall_lift_pct:.2f}% lift</b> (CI [10.22%, 19.80%]), yet waived <b>{fmt_inr_short(waived_fee_all)}</b> for ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f} each vs ₹{float(treat_night_all['cm_before_store'].mean()):.2f} pre-store CM). New trial stayed flat (p = 0.384).</p>
+<p><b>2. Free delivery is negative-ROI.</b> Clean A/B test (SRM p = 0.339, A/A p = 0.826) delivered <b>+{overall_lift_pct:.2f}% lift</b> (CI [10.22%, 19.80%]), yet waived <b>{fmt_inr_short(waived_fee_all)}</b> for ~{int(round(inc_orders_est)):,} extra orders (~₹{subsidy_per_extra:,.0f} each vs ₹{treat_pre_cm_ord:.2f} pre-store CM). New trial stayed flat (p = 0.384).</p>
 <p><b>3. Weak habit/halo evidence.</b> Night volume eased (3,946 → 3,538), night buyers' day orders moved -0.43%, and {night_ontime_all:.2f}% on-time masks a 15m SLA vs 10m day.</p>
 <p style="margin-bottom:0;"><b>Key risks:</b> Hub consolidation ETA breach · ~10–15% dip after ending ₹0 fee · night refund rate ({night_ref_gmv_pct:.2f}% vs {day_ref_gmv_pct:.2f}% GMV).</p>
 </div>
